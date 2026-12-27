@@ -1176,10 +1176,10 @@
       stars: 0,
       albums: [{ id: 0, unlocked: [] }],
       activeAlbumIdx: 0,
-      read: { mode: "free", cat: "all", letters: [], digraphs: [], syllable: true, schoolFont: true },
-      article: { theme: "all", syllable: true, showImg: true },
+      read: { mode: "free", diff: "all", cat: "all", letters: [], digraphs: [], syllable: true, schoolFont: true },
+      article: { diff: "all", theme: "all", syllable: true, showImg: true },
       clock: { mode: "read", diff: 1, format24: false, minRing: true },
-      calendar: { topic: "all", taskType: "mix" },
+      calendar: { diff: "leicht", topic: "all", taskType: "mix" },
       math: { op: "mix", level: 1, dots: true, placeColors: false, answerMode: "choices" },
       memory: { pairs: 10, theme: "all", preview: 0, showMoves: true, cardBack: "lila" }
     };
@@ -1801,7 +1801,10 @@
       ["Glock·e","🔔","alltag"],["Drach·e","🐉","alltag"],["Ein·horn","🦄","tiere"],["Xylo·fon","🎼","alltag"],["Yacht","⛵","alltag"]
     ].map(function(x){
       var syl = x[0].replace(/So·ne/,"Son·ne").replace(/Küp·ken/,"Kü·ken");
-      return { syl: syl, text: syl.replace(/·/g,""), emoji: x[1], cat: x[2], isSent: false };
+      var plain = syl.replace(/·/g,"");
+      var sylCount = syl.split("·").length;
+      var diff = (x[2] === "leicht" || (plain.length <= 5 && sylCount <= 2)) ? "leicht" : ((plain.length >= 8 || sylCount >= 3) ? "schwer" : "mittel");
+      return { syl: syl, text: plain, emoji: x[1], cat: x[2], diff: diff, isSent: false };
     });
 
     var READ_SENTENCES = [
@@ -1814,7 +1817,7 @@
       ["Der Stuhl steht am Tisch.","🪑"],["Am Him·mel leuch·tet ein Stern.","⭐"],["Der Fisch schwimmt im Was·ser.","🐟"],
       ["Auf der Wie·se blü·hen Blu·men.","🌸"],["Das Pferd frisst ei·nen Ap·fel.","🐎"],["Die Glo·cke läu·tet laut.","🔔"],
       ["Der Schnee ist kalt und weiß.","❄️"]
-    ].map(function(x){ return { syl: x[0], text: x[0].replace(/·/g,""), emoji: x[1], cat: "sent", isSent: true }; });
+    ].map(function(x){ return { syl: x[0], text: x[0].replace(/·/g,""), emoji: x[1], cat: "sent", diff: "schwer", isSent: true }; });
 
     /* ================= GAME 2 DATA: 80+ GERMAN NOUNS ================= */
     var ARTICLES_DATA = [
@@ -1834,7 +1837,9 @@
       "die|Kro·ne|👑|alltag","das|Schloss|🏰|alltag","der|Schatz|💎|alltag","der|Stuhl|🪑|alltag","die|Schu·le|🏫|alltag","der|Ring|💍|alltag"
     ].map(function(s){
       var p = s.split("|");
-      return { art: p[0], syl: p[1], word: p[1].replace(/·/g,""), emoji: p[2], theme: p[3] };
+      var w = p[1].replace(/·/g,"");
+      var diff = w.length <= 4 ? "leicht" : (w.length <= 6 ? "mittel" : "schwer");
+      return { art: p[0], syl: p[1], word: w, emoji: p[2], theme: p[3], diff: diff };
     });
 
     function escapeHtml(s) {
@@ -1852,7 +1857,12 @@
 
     function getFilteredReadPool() {
       var cat = state.read.cat;
+      var diff = state.read.diff || "all";
       var base = cat === "sent" ? READ_SENTENCES : (cat === "all" ? READ_WORDS.concat(READ_SENTENCES) : READ_WORDS.filter(function(w){ return w.cat === cat; }));
+      if (diff !== "all") {
+        var byDiff = base.filter(function(item){ return item.diff === diff; });
+        if (byDiff.length) base = byDiff;
+      }
       var selL = state.read.letters || [];
       var selD = state.read.digraphs || [];
       var totalFilters = selL.length + selD.length;
@@ -1918,6 +1928,12 @@
           chipBtn("read","mode","quiz","🖼️ Bild-Rätsel","sel-green") +
           chipBtn("read","mode","mix","🎲 Gemischt","sel-green") +
           '</div></div>' +
+          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
+          chipBtn("read","diff","all","🎲 Alle") +
+          chipBtn("read","diff","leicht","🌱 Leicht") +
+          chipBtn("read","diff","mittel","⭐ Mittel") +
+          chipBtn("read","diff","schwer","🚀 Schwer") +
+          '</div></div>' +
           '<div class="set-panel pat-sky"><span class="opt-label">Wörter &amp; Sätze:</span><div class="chip-row">' +
           chipBtn("read","cat","all","Alle gemischt","sel-blue") +
           chipBtn("read","cat","leicht","Leichte Wörter","sel-blue") +
@@ -1960,6 +1976,12 @@
       } else if (activeGame === "article") {
         title = "Der, Die, Das?";
         panels =
+          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
+          chipBtn("article","diff","all","🎲 Alle") +
+          chipBtn("article","diff","leicht","🌱 Leicht") +
+          chipBtn("article","diff","mittel","⭐ Mittel") +
+          chipBtn("article","diff","schwer","🚀 Schwer") +
+          '</div></div>' +
           '<div class="set-panel pat-pink"><span class="opt-label">Themen-Auswahl:</span><div class="chip-row">' +
           chipBtn("article","theme","all","Alle gemischt") +
           chipBtn("article","theme","tiere","Tiere") +
@@ -1984,8 +2006,9 @@
           chipBtn("clock","mode","story","📖 Uhr-Geschichten","sel-blue") +
           chipBtn("clock","mode","mix","🎲 Gemischt","sel-blue") + '</div></div>' +
           '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
-          chipBtn("clock","diff",1,"Volle Stunden") + chipBtn("clock","diff",2,"Halbe Stunden") +
-          chipBtn("clock","diff",3,"Viertelstunden") + '</div></div>';
+          chipBtn("clock","diff",1,"🌱 Leicht (Volle Std.)") +
+          chipBtn("clock","diff",2,"⭐ Mittel (Volle &amp; Halbe)") +
+          chipBtn("clock","diff",3,"🚀 Schwer (Viertel &amp; 5 Min.)") + '</div></div>';
         sub = accBlock("clkEx", "acc-c2", "🕒 Uhr-Optionen",
           '<span class="opt-label">Zeitformat:</span><div class="chip-row" style="margin-bottom:10px;">' +
           chipBtn("clock","format24",false,"12h-Format","sel-blue") + chipBtn("clock","format24",true,"24h-Format","sel-blue") + '</div>' +
@@ -1996,6 +2019,11 @@
       } else if (activeGame === "calendar") {
         title = "Wochen- &amp; Jahres-Reise";
         panels =
+          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
+          chipBtn("calendar","diff","leicht","🌱 Leicht") +
+          chipBtn("calendar","diff","mittel","⭐ Mittel") +
+          chipBtn("calendar","diff","schwer","🚀 Schwer") +
+          '</div></div>' +
           '<div class="set-panel pat-mint"><span class="opt-label">Thema:</span><div class="chip-row">' +
           chipBtn("calendar","topic","all","Alle gemischt","sel-green") +
           chipBtn("calendar","topic","day","Wochentage","sel-green") +
@@ -2093,7 +2121,7 @@
       var stage = document.getElementById("play-stage");
       var fInfo = getFilteredReadPool();
       if (fInfo.fallback) showToast("Keine Treffer für diesen Filter – zeige alle Wörter!");
-      var deckKey = "read_" + state.read.cat + "_" + state.read.letters.join("") + "_" + state.read.digraphs.join("");
+      var deckKey = "read_" + state.read.cat + "_" + (state.read.diff || "all") + "_" + state.read.letters.join("") + "_" + state.read.digraphs.join("");
       var pick = nextFromDeck(deckKey, fInfo.items);
       curItem = pick.item;
       setProgress("Aufgabe " + pick.idx + " / " + pick.total);
@@ -2134,13 +2162,13 @@
     function renderArticleRound() {
       var stage = document.getElementById("play-stage");
       var th = state.article.theme;
+      var df = state.article.diff || "all";
       var pool = th === "all" ? ARTICLES_DATA : ARTICLES_DATA.filter(function(n){ return n.theme === th; });
-      var pick = nextFromDeck("art_" + th, pool);
-      curItem = pick.item;
-      setProgress("Aufgabe " + pick.idx + " / " + pick.total);
-      stage.innerHTML =
-        '<div id="art-img" class="big-emoji" style="display:' + (state.article.showImg ? "block" : "none") + ';">' + curItem.emoji + '</div>' +
-        '<div class="ribbon-banner"><div class="read-text size-word ' + (state.read.schoolFont ? "schulschrift" : "") + '">' +
+      if (df !== "all") {
+        var byD = pool.filter(function(n){ return n.diff === df; });
+        if (byD.length) pool = byD;
+      }
+      var pick = nextFromDeck("art_" + th + "_" + df, pool);
         '<span id="art-blank" style="color:#db2777;">___</span> ' + formatSyllables(curItem.syl, curItem.word, state.article.syllable) + '</div></div>' +
         '<div id="fb" class="feedback">Welcher Artikel passt?</div>' +
         '<div class="chip-row" style="justify-content:center;width:100%;">' +
@@ -2200,8 +2228,8 @@
       var stage = document.getElementById("play-stage");
       var mode = state.clock.mode === "mix" ? ["read","set","story"][Math.floor(Math.random() * 3)] : state.clock.mode;
       var d = state.clock.diff;
-      var mins = d === 1 ? [0] : (d === 2 ? [0,30] : [0,15,30,45]);
-      var mStep = d === 1 ? 60 : (d === 2 ? 30 : 15);
+      var mins = d === 1 ? [0] : (d === 2 ? [0,30] : [0,5,10,15,20,25,30,35,40,45,50,55]);
+      var mStep = d === 1 ? 60 : (d === 2 ? 30 : 5);
 
       if (mode === "story") {
         var sp = nextFromDeck("clk_story", TIME_STORIES), st = sp.item;
@@ -2267,8 +2295,11 @@
 
     function renderCalendarRound() {
       var stage = document.getElementById("play-stage");
+      var diff = state.calendar.diff || "leicht";
       var topic = state.calendar.topic === "all" ? ["day","month","season"][Math.floor(Math.random() * 3)] : state.calendar.topic;
-      var tType = state.calendar.taskType === "mix" ? ["beforeafter","order","quiz"][Math.floor(Math.random() * 3)] : state.calendar.taskType;
+      var tType = state.calendar.taskType === "mix"
+        ? (diff === "leicht" ? (Math.random() < 0.7 ? "beforeafter" : "quiz") : (diff === "mittel" ? (Math.random() < 0.5 ? "beforeafter" : "quiz") : ["beforeafter","order","quiz"][Math.floor(Math.random() * 3)]))
+        : state.calendar.taskType;
       var question = "", ans = "", opts = [], badge = germanCalBadgeSvg();
 
       if (tType === "order") {
@@ -2297,9 +2328,12 @@
       } else {
         var list = topic === "day" ? DAYS : (topic === "season" ? SEASONS : MONTHS);
         var i = Math.floor(Math.random() * list.length);
-        var isAfter = Math.random() < 0.5;
-        ans = list[(i + (isAfter ? 1 : -1) + list.length) % list.length];
-        question = "Was kommt " + (isAfter ? "nach" : "vor") + " <span style=\"color:#db2777;\">" + list[i] + "</span>?";
+        var isAfter = diff === "leicht" ? true : (Math.random() < 0.5);
+        var step = (diff === "schwer" && Math.random() < 0.45) ? 2 : 1;
+        ans = list[(i + (isAfter ? step : -step) + list.length) % list.length];
+        question = step === 2
+          ? ("Was kommt " + (isAfter ? "übermorgen / 2 weiter nach" : "2 Schritte vor") + " <span style=\"color:#db2777;\">" + list[i] + "</span>?")
+          : ("Was kommt " + (isAfter ? "nach" : "vor") + " <span style=\"color:#db2777;\">" + list[i] + "</span>?");
         opts = [ans];
         while (opts.length < 4) { var c = list[Math.floor(Math.random() * list.length)]; if (opts.indexOf(c) === -1) opts.push(c); }
         setProgress("Davor & Danach");
@@ -2543,7 +2577,7 @@
         case "read-retry":
           playSadOops();
           showSadSmiley("Kein Problem! Wir üben das später nochmal!", { duration: 1000 });
-          var rk = "read_" + state.read.cat + "_" + state.read.letters.join("") + "_" + state.read.digraphs.join("");
+          var rk = "read_" + state.read.cat + "_" + (state.read.diff || "all") + "_" + state.read.letters.join("") + "_" + state.read.digraphs.join("");
           if (decks[rk] && decks[rk].order) {
             decks[rk].order.push(decks[rk].order[Math.max(0, decks[rk].pos - 1)]);
           }
