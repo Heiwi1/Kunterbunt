@@ -52,7 +52,7 @@
       gap: 16px;
     }
 
-    /* Pastel diagonal wave & subtle polka-dot background ONLY (no floating emojis) */
+    /* Pastel sky-blue / lilac / peach dotted gradient background */
     #screen-hub, #screen-settings, #screen-game, #screen-stickers {
       background-color: #e0f2fe;
       background-image:
@@ -294,10 +294,10 @@
     }
     body.mode-tablet .rainbow-title span { -webkit-text-stroke: 5px #ffffff; }
 
-    /* ================= 2. HUB: TALL STARRY TOP BAR & DECORATED STICKERHEFT BUTTON ================= */
+    /* ================= 2. HUB: TALL STARRY TOP BAR & PATTERNED STICKERHEFT BUTTON ================= */
     .hub-topbar {
       width: 100%;
-      min-height: 104px;
+      min-height: 98px;
       padding: 12px 16px;
       border-radius: 28px;
       border: 4px solid #ffffff;
@@ -315,7 +315,7 @@
       z-index: 12;
     }
     body.mode-tablet .hub-topbar {
-      min-height: 124px;
+      min-height: 118px;
       padding: 14px 24px;
       border-radius: 34px;
       border-width: 5px;
@@ -325,14 +325,14 @@
     .hub-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     body.mode-tablet .hub-right { gap: 14px; }
 
-    /* Richly patterned 3D Stickerheft Button (stars, hearts, butterflies, flowers, sparkles, dots) */
+    /* Richly patterned 3D Stickerheft Button */
     .sticker-hub-btn {
       flex: 0 1 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 12px;
-      min-height: 72px;
+      min-height: 70px;
       padding: 8px 18px 8px 14px;
       border-radius: 26px;
       border: 4px solid #ffffff;
@@ -348,21 +348,21 @@
     }
     .sticker-hub-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #9d174d; }
     body.mode-tablet .sticker-hub-btn {
-      min-height: 86px;
+      min-height: 84px;
       padding: 10px 24px 10px 18px;
       border-radius: 30px;
       gap: 15px;
     }
-    .shb-svg { width: 54px; height: 54px; flex-shrink: 0; filter: drop-shadow(0 4px 6px rgba(91,33,182,0.32)); }
-    body.mode-tablet .shb-svg { width: 68px; height: 68px; }
+    .shb-svg { width: 52px; height: 52px; flex-shrink: 0; filter: drop-shadow(0 4px 6px rgba(91,33,182,0.32)); }
+    body.mode-tablet .shb-svg { width: 66px; height: 66px; }
     .shb-text {
       font-weight: 900;
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       color: #ffffff;
       text-shadow: 0 2px 4px rgba(112,26,117,0.52);
       white-space: nowrap;
     }
-    body.mode-tablet .shb-text { font-size: 1.56rem; }
+    body.mode-tablet .shb-text { font-size: 1.52rem; }
     .shb-badge {
       padding: 5px 12px;
       border-radius: 999px;
@@ -370,11 +370,11 @@
       border: 2.5px solid #ffffff;
       color: #713f12;
       font-weight: 900;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       box-shadow: 0 3px 0 #ca8a04;
       white-space: nowrap;
     }
-    body.mode-tablet .shb-badge { font-size: 1.2rem; padding: 6px 16px; }
+    body.mode-tablet .shb-badge { font-size: 1.18rem; padding: 6px 16px; }
 
     @media (max-width: 640px) {
       .hub-topbar { flex-wrap: wrap; justify-content: space-between; padding: 12px 12px 14px; gap: 10px; }
@@ -473,6 +473,7 @@
     .chip.sel-blue.selected   { background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%); box-shadow: 0 5px 0 #1e40af; }
     .chip.sel-green.selected  { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); box-shadow: 0 5px 0 #166534; }
     .chip.sel-purple.selected { background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); box-shadow: 0 5px 0 #5b21b6; }
+    .chip.sel-orange.selected { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); color: #fff; box-shadow: 0 5px 0 #9a3412; }
 
     /* Compact letter/digraph pills */
     .letter-grid {
@@ -741,7 +742,7 @@
 
   <!-- ================= SCREEN 1: START SCREEN ================= -->
   <section id="screen-start" class="screen active" data-action="start-swirl">
-    <!-- Lush Pastel Blossom Garden SVG Fallback (shown only if start-bg.jpg is missing) -->
+    <!-- Pastel Blossom Garden SVG Fallback (shown ONLY if start-bg.jpg is missing) -->
     <div id="start-bg-fallback" aria-hidden="true">
       <svg viewBox="0 0 800 1200" preserveAspectRatio="xMidYMax slice">
         <defs>
@@ -838,7 +839,7 @@
           <circle cx="45" cy="22" r="3" fill="#38bdf8"/>
         </svg>
         <span class="shb-text">Stickerheft</span>
-        <span class="shb-badge" id="hub-sticker-badge">0 / 48</span>
+        <span class="shb-badge" id="hub-sticker-badge">Sticker (0 / 48)</span>
       </button>
 
       <div class="hub-right">
@@ -1179,7 +1180,7 @@
       read: { mode: "free", diff: "all", cat: "all", letters: [], digraphs: [], syllable: true, schoolFont: true },
       article: { diff: "all", theme: "all", syllable: true, showImg: true },
       clock: { mode: "read", diff: 1, format24: false, minRing: true },
-      calendar: { diff: "leicht", topic: "all", taskType: "mix" },
+      calendar: { diff: "all", taskType: "mix" },
       math: { op: "mix", level: 1, dots: true, placeColors: false, answerMode: "choices" },
       memory: { pairs: 10, theme: "all", preview: 0, showMoves: true, cardBack: "lila" }
     };
@@ -1213,6 +1214,13 @@
         if (typeof s.activeAlbumIdx === "number" && base.albums[s.activeAlbumIdx]) base.activeAlbumIdx = s.activeAlbumIdx;
         ["read","article","clock","calendar","math","memory"].forEach(function(k){
           if (s[k] && typeof s[k] === "object") Object.assign(base[k], s[k]);
+        });
+        // Normalize legacy diff strings
+        ["read","article","calendar"].forEach(function(k){
+          if (base[k].diff === "leicht") base[k].diff = "easy";
+          if (base[k].diff === "mittel") base[k].diff = "medium";
+          if (base[k].diff === "schwer") base[k].diff = "hard";
+          if (["all","easy","medium","hard"].indexOf(base[k].diff) === -1) base[k].diff = "all";
         });
         if (!Array.isArray(base.read.letters)) base.read.letters = [];
         if (!Array.isArray(base.read.digraphs)) base.read.digraphs = [];
@@ -1660,7 +1668,7 @@
 
       var cnt = getActiveAlbum().unlocked.length;
       var hb = document.getElementById("hub-sticker-badge");
-      if (hb) hb.textContent = cnt + " / 48";
+      if (hb) hb.textContent = "Sticker (" + cnt + " / 48)";
       var sc = document.getElementById("set-sticker-cnt");
       if (sc) sc.textContent = String(cnt);
       var ps = document.getElementById("play-stars");
@@ -1771,75 +1779,70 @@
       showScreen("screen-stickers");
     }
 
-    /* ================= GAME 1 DATA: 125+ WORDS + 25 SENTENCES ================= */
+    /* ================= GAME 1 DATA: 125+ WORDS + 25 SENTENCES (EXPLICIT diff: easy/medium/hard) ================= */
     var READ_WORDS = [
-      ["Ball","⚽","leicht"],["Hut","👒","leicht"],["Eis","🍦","leicht"],["Tor","🥅","leicht"],["Rad","🚲","leicht"],
-      ["O·ma","👵","leicht"],["O·pa","👴","leicht"],["Ma·ma","👩","leicht"],["Pa·pa","👨","leicht"],["So·fa","🛋️","leicht"],
-      ["Na·se","👃","leicht"],["Ro·se","🌹","leicht"],["Ho·se","👖","leicht"],["Po·ny","🐴","leicht"],["To·ma·te","🍅","leicht"],
-      ["Ba·na·ne","🍌","leicht"],["So·ne","☀️","leicht"],["O·fen","🔥","leicht"],["I·gel","🦔","leicht"],["E·sel","🫏","leicht"],
-      ["La·ma","🦙","leicht"],["Ha·se","🐰","leicht"],["Ra·be","🐦‍⬛","leicht"],["Li·mo","🥤","leicht"],["Ta·sse","☕","leicht"],
-      ["Hund","🐶","tiere"],["Kat·ze","🐱","tiere"],["Pferd","🐎","tiere"],["Maus","🐭","tiere"],["Schaf","🐑","tiere"],
-      ["Fisch","🐟","tiere"],["Bär","🐻","tiere"],["Frosch","🐸","tiere"],["Fuchs","🦊","tiere"],["Wolf","🐺","tiere"],
-      ["Wal","🐳","tiere"],["Kuh","🐄","tiere"],["Hahn","🐓","tiere"],["Reh","🦌","tiere"],["En·te","🦆","tiere"],
-      ["Lö·we","🦁","tiere"],["Ti·ger","🐯","tiere"],["Af·fe","🐵","tiere"],["Vo·gel","🐦","tiere"],["Bie·ne","🐝","tiere"],
-      ["Eu·le","🦉","tiere"],["Pan·da","🐼","tiere"],["Spin·ne","🕷️","tiere"],["Schne·cke","🐌","tiere"],["Schwan","🦢","tiere"],
-      ["Schwein","🐷","tiere"],["Flie·ge","🪰","tiere"],["Kä·fer","🐞","tiere"],["Quak·frosch","🐸","tiere"],["Pfau","🦚","tiere"],
-      ["Qual·le","🪼","tiere"],["Zie·ge","🐐","tiere"],["Ze·bra","🦓","tiere"],["Küp·ken","🐥","tiere"],["Krä·he","🐦‍⬛","tiere"],
-      ["Baum","🌳","natur"],["Bäu·me","🌳","natur"],["Stern","⭐","natur"],["Son·ne","☀️","natur"],["Mond","🌙","natur"],
-      ["Wol·ke","☁️","natur"],["Re·gen","🌧️","natur"],["Schnee","❄️","natur"],["Wind","💨","natur"],["Berg","⛰️","natur"],
-      ["Wald","🌲","natur"],["See","🏞️","natur"],["Stein","🪨","natur"],["Blatt","🍃","natur"],["Blu·me","🌸","natur"],
-      ["Tul·pe","🌷","natur"],["Wie·se","🌿","natur"],["Ap·fel","🍎","natur"],["Bir·ne","🍐","natur"],["Kir·sche","🍒","natur"],
-      ["Pflau·me","🫐","natur"],["Pilz","🍄","natur"],["Feu·er","🔥","natur"],["Was·ser","💧","natur"],["Strand","🏖️","natur"],
-      ["In·sel","🏝️","natur"],["Strauch","🌿","natur"],["Blitz","⚡","natur"],["Nacht","🌃","natur"],["Licht","💡","natur"],
-      ["Brot","🍞","alltag"],["Milch","🥛","alltag"],["Saft","🧃","alltag"],["Buch","📖","alltag"],["Bü·cher","📚","alltag"],
-      ["Stift","✏️","alltag"],["Schuh","👟","alltag"],["Kleid","👗","alltag"],["Bett","🛏️","alltag"],["Tisch","🪑","alltag"],
-      ["Stuhl","🪑","alltag"],["Uhr","🕒","alltag"],["Tür","🚪","alltag"],["Haus","🏠","alltag"],["Häu·ser","🏘️","alltag"],
-      ["Schu·le","🏫","alltag"],["Ta·sche","👜","alltag"],["Müt·ze","🧢","alltag"],["Lam·pe","💡","alltag"],["Au·to","🚗","alltag"],
-      ["Pup·pe","🪆","alltag"],["Ted·dy","🧸","alltag"],["Kro·ne","👑","alltag"],["Ku·chen","🍰","alltag"],["Zu·cker","🍬","alltag"],
-      ["Quark","🥣","alltag"],["Pfan·ne","🍳","alltag"],["Ring","💍","alltag"],["Bank","🏦","alltag"],["Schrank","🚪","alltag"],
-      ["Spie·gel","🪞","alltag"],["Schatz","💎","alltag"],["Klo·tz","🧱","alltag"],["Stra·ße","🛣️","alltag"],["Fuß","🦶","alltag"],
-      ["Glock·e","🔔","alltag"],["Drach·e","🐉","alltag"],["Ein·horn","🦄","tiere"],["Xylo·fon","🎼","alltag"],["Yacht","⛵","alltag"]
+      ["Ball","⚽","leicht","easy"],["Hut","👒","leicht","easy"],["Eis","🍦","leicht","easy"],["Tor","🥅","leicht","easy"],["Rad","🚲","leicht","easy"],
+      ["O·ma","👵","leicht","easy"],["O·pa","👴","leicht","easy"],["Ma·ma","👩","leicht","easy"],["Pa·pa","👨","leicht","easy"],["So·fa","🛋️","leicht","easy"],
+      ["Na·se","👃","leicht","easy"],["Ro·se","🌹","leicht","easy"],["Ho·se","👖","leicht","easy"],["Po·ny","🐴","leicht","easy"],["To·ma·te","🍅","leicht","medium"],
+      ["Ba·na·ne","🍌","leicht","medium"],["Son·ne","☀️","leicht","easy"],["O·fen","🔥","leicht","easy"],["I·gel","🦔","leicht","easy"],["E·sel","🫏","leicht","easy"],
+      ["La·ma","🦙","leicht","easy"],["Ha·se","🐰","leicht","easy"],["Ra·be","🐦‍⬛","leicht","easy"],["Li·mo","🥤","leicht","easy"],["Ta·sse","☕","leicht","easy"],
+      ["Hund","🐶","tiere","easy"],["Kat·ze","🐱","tiere","easy"],["Pferd","🐎","tiere","medium"],["Maus","🐭","tiere","easy"],["Schaf","🐑","tiere","medium"],
+      ["Fisch","🐟","tiere","medium"],["Bär","🐻","tiere","easy"],["Frosch","🐸","tiere","medium"],["Fuchs","🦊","tiere","medium"],["Wolf","🐺","tiere","easy"],
+      ["Wal","🐳","tiere","easy"],["Kuh","🐄","tiere","easy"],["Hahn","🐓","tiere","easy"],["Reh","🦌","tiere","easy"],["En·te","🦆","tiere","easy"],
+      ["Lö·we","🦁","tiere","easy"],["Ti·ger","🐯","tiere","easy"],["Af·fe","🐵","tiere","easy"],["Vo·gel","🐦","tiere","easy"],["Bie·ne","🐝","tiere","medium"],
+      ["Eu·le","🦉","tiere","medium"],["Pan·da","🐼","tiere","easy"],["Spin·ne","🕷️","tiere","medium"],["Schne·cke","🐌","tiere","hard"],["Schwan","🦢","tiere","hard"],
+      ["Schwein","🐷","tiere","hard"],["Flie·ge","🪰","tiere","medium"],["Kä·fer","🐞","tiere","medium"],["Quak·frosch","🐸","tiere","hard"],["Pfau","🦚","tiere","medium"],
+      ["Qual·le","🪼","tiere","hard"],["Zie·ge","🐐","tiere","medium"],["Ze·bra","🦓","tiere","medium"],["Kü·ken","🐥","tiere","medium"],["Krä·he","🐦‍⬛","tiere","medium"],
+      ["Baum","🌳","natur","easy"],["Bäu·me","🌳","natur","medium"],["Stern","⭐","natur","medium"],["Mond","🌙","natur","easy"],["Wol·ke","☁️","natur","medium"],
+      ["Re·gen","🌧️","natur","easy"],["Schnee","❄️","natur","medium"],["Wind","💨","natur","easy"],["Berg","⛰️","natur","easy"],["Wald","🌲","natur","easy"],
+      ["See","🏞️","natur","easy"],["Stein","🪨","natur","medium"],["Blatt","🍃","natur","medium"],["Blu·me","🌸","natur","medium"],["Tul·pe","🌷","natur","medium"],
+      ["Wie·se","🌿","natur","medium"],["Ap·fel","🍎","natur","medium"],["Bir·ne","🍐","natur","medium"],["Kir·sche","🍒","natur","hard"],["Pflau·me","🫐","natur","hard"],
+      ["Pilz","🍄","natur","medium"],["Feu·er","🔥","natur","medium"],["Was·ser","💧","natur","medium"],["Strand","🏖️","natur","hard"],["In·sel","🏝️","natur","medium"],
+      ["Strauch","🌿","natur","hard"],["Blitz","⚡","natur","hard"],["Nacht","🌃","natur","medium"],["Licht","💡","natur","medium"],["Regen·bo·gen","🌈","natur","hard"],
+      ["Brot","🍞","alltag","easy"],["Milch","🥛","alltag","medium"],["Saft","🧃","alltag","easy"],["Buch","📖","alltag","medium"],["Bü·cher","📚","alltag","medium"],
+      ["Stift","✏️","alltag","medium"],["Schuh","👟","alltag","medium"],["Kleid","👗","alltag","medium"],["Bett","🛏️","alltag","easy"],["Tisch","🪑","alltag","medium"],
+      ["Stuhl","🪑","alltag","medium"],["Uhr","🕒","alltag","easy"],["Tür","🚪","alltag","easy"],["Haus","🏠","alltag","easy"],["Häu·ser","🏘️","alltag","medium"],
+      ["Schu·le","🏫","alltag","medium"],["Ta·sche","👜","alltag","medium"],["Müt·ze","🧢","alltag","medium"],["Lam·pe","💡","alltag","medium"],["Au·to","🚗","alltag","easy"],
+      ["Pup·pe","🪆","alltag","easy"],["Ted·dy","🧸","alltag","easy"],["Kro·ne","👑","alltag","medium"],["Ku·chen","🍰","alltag","medium"],["Zu·cker","🍬","alltag","hard"],
+      ["Quark","🥣","alltag","hard"],["Pfan·ne","🍳","alltag","hard"],["Ring","💍","alltag","medium"],["Bank","🏦","alltag","medium"],["Schrank","🚪","alltag","hard"],
+      ["Spie·gel","🪞","alltag","hard"],["Schatz","💎","alltag","hard"],["Klotz","🧱","alltag","hard"],["Stra·ße","🛣️","alltag","hard"],["Fuß","🦶","alltag","medium"],
+      ["Glo·cke","🔔","alltag","hard"],["Dra·che","🐉","alltag","hard"],["Ein·horn","🦄","tiere","hard"],["Xylo·fon","🎼","alltag","hard"],["Yacht","⛵","alltag","hard"]
     ].map(function(x){
-      var syl = x[0].replace(/So·ne/,"Son·ne").replace(/Küp·ken/,"Kü·ken");
-      var plain = syl.replace(/·/g,"");
-      var sylCount = syl.split("·").length;
-      var diff = (x[2] === "leicht" || (plain.length <= 5 && sylCount <= 2)) ? "leicht" : ((plain.length >= 8 || sylCount >= 3) ? "schwer" : "mittel");
-      return { syl: syl, text: plain, emoji: x[1], cat: x[2], diff: diff, isSent: false };
+      var syl = x[0], plain = syl.replace(/·/g,"");
+      return { syl: syl, text: plain, emoji: x[1], cat: x[2], diff: x[3], isSent: false };
     });
 
     var READ_SENTENCES = [
-      ["Li·sa malt ei·ne Ro·se.","🌹"],["Mi·la mag ihr Po·ny.","🐴"],["Der Hund läuft sehr schnell.","🐶"],
-      ["Die Son·ne scheint hell.","☀️"],["O·ma kocht gu·te Sup·pe.","🍲"],["Das Kleid ist sehr schön.","👗"],
-      ["Die Kat·ze schläft im Bett.","🐱"],["Ein Vo·gel singt ein Lied.","🐦"],["Der Ball rollt ins Tor.","⚽"],
-      ["Das Ein·horn fliegt hoch.","🦄"],["Pa·pa liest ein Buch vor.","📖"],["Der Ha·se hüpft im Gras.","🐰"],
-      ["Wir ge·hen in die Schu·le.","🏫"],["Im Wald ste·hen Bäu·me.","🌳"],["Die Eu·le fliegt bei Nacht.","🦉"],
-      ["Ich es·se sü·ßen Ku·chen.","🍰"],["Der Frosch sitzt am See.","🐸"],["Die Spin·ne webt ein Netz.","🕷️"],
-      ["Der Stuhl steht am Tisch.","🪑"],["Am Him·mel leuch·tet ein Stern.","⭐"],["Der Fisch schwimmt im Was·ser.","🐟"],
-      ["Auf der Wie·se blü·hen Blu·men.","🌸"],["Das Pferd frisst ei·nen Ap·fel.","🐎"],["Die Glo·cke läu·tet laut.","🔔"],
-      ["Der Schnee ist kalt und weiß.","❄️"]
-    ].map(function(x){ return { syl: x[0], text: x[0].replace(/·/g,""), emoji: x[1], cat: "sent", diff: "schwer", isSent: true }; });
+      ["Li·sa malt ei·ne Ro·se.","🌹","easy"],["Mi·la mag ihr Po·ny.","🐴","easy"],["Die Son·ne scheint hell.","☀️","easy"],
+      ["O·ma kocht gu·te Sup·pe.","🍲","easy"],["Der Ball rollt ins Tor.","⚽","easy"],["Pa·pa liest ein Buch vor.","📖","easy"],
+      ["Der Hund läuft sehr schnell.","🐶","medium"],["Das Kleid ist sehr schön.","👗","medium"],["Die Kat·ze schläft im Bett.","🐱","medium"],
+      ["Ein Vo·gel singt ein Lied.","🐦","medium"],["Das Ein·horn fliegt hoch.","🦄","medium"],["Der Ha·se hüpft im Gras.","🐰","medium"],
+      ["Im Wald ste·hen Bäu·me.","🌳","medium"],["Der Frosch sitzt am See.","🐸","medium"],["Der Stuhl steht am Tisch.","🪑","medium"],
+      ["Wir ge·hen in die Schu·le.","🏫","hard"],["Die Eu·le fliegt bei Nacht.","🦉","hard"],["Ich es·se sü·ßen Ku·chen.","🍰","hard"],
+      ["Die Spin·ne webt ein Netz.","🕷️","hard"],["Am Him·mel leuch·tet ein Stern.","⭐","hard"],["Der Fisch schwimmt im Was·ser.","🐟","hard"],
+      ["Auf der Wie·se blü·hen Blu·men.","🌸","hard"],["Das Pferd frisst ei·nen Ap·fel.","🐎","hard"],["Die Glo·cke läu·tet laut.","🔔","hard"],
+      ["Der Schnee ist kalt und weiß.","❄️","hard"]
+    ].map(function(x){ return { syl: x[0], text: x[0].replace(/·/g,""), emoji: x[1], cat: "sent", diff: x[2], isSent: true }; });
 
-    /* ================= GAME 2 DATA: 80+ GERMAN NOUNS ================= */
+    /* ================= GAME 2 DATA: 84 GERMAN NOUNS (EXPLICIT diff: easy/medium/hard) ================= */
     var ARTICLES_DATA = [
-      "der|Hund|🐶|tiere","die|Kat·ze|🐱|tiere","das|Pferd|🐎|tiere","der|Ha·se|🐰|tiere","die|Maus|🐭|tiere","das|Schaf|🐑|tiere",
-      "der|Fisch|🐟|tiere","die|En·te|🦆|tiere","das|Po·ny|🐴|tiere","der|Bär|🐻|tiere","die|Bie·ne|🐝|tiere","das|Reh|🦌|tiere",
-      "der|Lö·we|🦁|tiere","die|Eu·le|🦉|tiere","das|La·ma|🦙|tiere","der|Fuchs|🦊|tiere","die|Kuh|🐄|tiere","das|Schwein|🐷|tiere",
-      "der|Vo·gel|🐦|tiere","der|Frosch|🐸|tiere","die|Spin·ne|🕷️|tiere","das|Ein·horn|🦄|tiere","der|I·gel|🦔|tiere","die|Schne·cke|🐌|tiere",
-      "der|Ap·fel|🍎|essen","die|Bir·ne|🍐|essen","das|Eis|🍦|essen","der|Kä·se|🧀|essen","die|Milch|🥛|essen","das|Brot|🍞|essen",
-      "der|Saft|🧃|essen","die|Sup·pe|🍲|essen","das|Ei|🥚|essen","der|Ku·chen|🍰|essen","die|Kir·sche|🍒|essen","die|Ba·na·ne|🍌|essen",
-      "die|To·ma·te|🍅|essen","der|Zu·cker|🍬|essen","die|Pflau·me|🫐|essen","das|Was·ser|💧|essen","der|Quark|🥣|essen","die|Erd·bee·re|🍓|essen",
-      "die|Son·ne|☀️|natur","das|Blatt|🍃|natur","der|Baum|🌳|natur","die|Blu·me|🌸|natur","das|Gras|🌱|natur","der|Mond|🌙|natur",
-      "die|Wol·ke|☁️|natur","der|Stern|⭐|natur","die|Ro·se|🌹|natur","das|Feu·er|🔥|natur","der|Wald|🌲|natur","der|Berg|⛰️|natur",
-      "der|Stein|🪨|natur","der|Re·gen|🌧️|natur","der|Schnee|❄️|natur","die|Wie·se|🌿|natur","der|Pilz|🍄|natur","die|In·sel|🏝️|natur",
-      "das|Haus|🏠|alltag","der|Ball|⚽|alltag","die|Pup·pe|🪆|alltag","das|Buch|📖|alltag","der|Stift|✏️|alltag","die|Uhr|🕒|alltag",
-      "das|Bett|🛏️|alltag","der|Tisch|🪑|alltag","die|Lam·pe|💡|alltag","das|Au·to|🚗|alltag","der|Zug|🚂|alltag","die|Tür|🚪|alltag",
-      "das|Kleid|👗|alltag","der|Hut|👒|alltag","die|Ho·se|👖|alltag","das|So·fa|🛋️|alltag","der|Schuh|👟|alltag","die|Müt·ze|🧢|alltag",
-      "die|Kro·ne|👑|alltag","das|Schloss|🏰|alltag","der|Schatz|💎|alltag","der|Stuhl|🪑|alltag","die|Schu·le|🏫|alltag","der|Ring|💍|alltag"
+      "der|Hund|🐶|tiere|easy","die|Kat·ze|🐱|tiere|easy","das|Pferd|🐎|tiere|medium","der|Ha·se|🐰|tiere|easy","die|Maus|🐭|tiere|easy","das|Schaf|🐑|tiere|medium",
+      "der|Fisch|🐟|tiere|medium","die|En·te|🦆|tiere|easy","das|Po·ny|🐴|tiere|easy","der|Bär|🐻|tiere|easy","die|Bie·ne|🐝|tiere|medium","das|Reh|🦌|tiere|easy",
+      "der|Lö·we|🦁|tiere|easy","die|Eu·le|🦉|tiere|medium","das|La·ma|🦙|tiere|easy","der|Fuchs|🦊|tiere|medium","die|Kuh|🐄|tiere|easy","das|Schwein|🐷|tiere|hard",
+      "der|Vo·gel|🐦|tiere|easy","der|Frosch|🐸|tiere|medium","die|Spin·ne|🕷️|tiere|medium","das|Ein·horn|🦄|tiere|hard","der|I·gel|🦔|tiere|easy","die|Schne·cke|🐌|tiere|hard",
+      "der|Ap·fel|🍎|essen|medium","die|Bir·ne|🍐|essen|medium","das|Eis|🍦|essen|easy","der|Kä·se|🧀|essen|easy","die|Milch|🥛|essen|medium","das|Brot|🍞|essen|easy",
+      "der|Saft|🧃|essen|easy","die|Sup·pe|🍲|essen|easy","das|Ei|🥚|essen|easy","der|Ku·chen|🍰|essen|medium","die|Kir·sche|🍒|essen|hard","die|Ba·na·ne|🍌|essen|medium",
+      "die|To·ma·te|🍅|essen|medium","der|Zu·cker|🍬|essen|hard","die|Pflau·me|🫐|essen|hard","das|Was·ser|💧|essen|medium","der|Quark|🥣|essen|hard","die|Erd·bee·re|🍓|essen|hard",
+      "die|Son·ne|☀️|natur|easy","das|Blatt|🍃|natur|medium","der|Baum|🌳|natur|easy","die|Blu·me|🌸|natur|medium","das|Gras|🌱|natur|easy","der|Mond|🌙|natur|easy",
+      "die|Wol·ke|☁️|natur|medium","der|Stern|⭐|natur|medium","die|Ro·se|🌹|natur|easy","das|Feu·er|🔥|natur|medium","der|Wald|🌲|natur|easy","der|Berg|⛰️|natur|easy",
+      "der|Stein|🪨|natur|medium","der|Re·gen|🌧️|natur|easy","der|Schnee|❄️|natur|medium","die|Wie·se|🌿|natur|medium","der|Pilz|🍄|natur|medium","die|In·sel|🏝️|natur|medium",
+      "das|Haus|🏠|alltag|easy","der|Ball|⚽|alltag|easy","die|Pup·pe|🪆|alltag|easy","das|Buch|📖|alltag|medium","der|Stift|✏️|alltag|medium","die|Uhr|🕒|alltag|easy",
+      "das|Bett|🛏️|alltag|easy","der|Tisch|🪑|alltag|medium","die|Lam·pe|💡|alltag|medium","das|Au·to|🚗|alltag|easy","der|Zug|🚂|alltag|easy","die|Tür|🚪|alltag|easy",
+      "das|Kleid|👗|alltag|medium","der|Hut|👒|alltag|easy","die|Ho·se|👖|alltag|easy","das|So·fa|🛋️|alltag|easy","der|Schuh|👟|alltag|medium","die|Müt·ze|🧢|alltag|medium",
+      "die|Kro·ne|👑|alltag|medium","das|Schloss|🏰|alltag|hard","der|Schatz|💎|alltag|hard","der|Stuhl|🪑|alltag|medium","die|Schu·le|🏫|alltag|medium","der|Ring|💍|alltag|medium"
     ].map(function(s){
       var p = s.split("|");
-      var w = p[1].replace(/·/g,"");
-      var diff = w.length <= 4 ? "leicht" : (w.length <= 6 ? "mittel" : "schwer");
-      return { art: p[0], syl: p[1], word: w, emoji: p[2], theme: p[3], diff: diff };
+      return { art: p[0], syl: p[1], word: p[1].replace(/·/g,""), emoji: p[2], theme: p[3], diff: p[4] };
     });
 
     function escapeHtml(s) {
@@ -1860,13 +1863,13 @@
       var diff = state.read.diff || "all";
       var base = cat === "sent" ? READ_SENTENCES : (cat === "all" ? READ_WORDS.concat(READ_SENTENCES) : READ_WORDS.filter(function(w){ return w.cat === cat; }));
       if (diff !== "all") {
-        var byDiff = base.filter(function(item){ return item.diff === diff; });
-        if (byDiff.length) base = byDiff;
+        base = base.filter(function(item){ return item.diff === diff; });
       }
       var selL = state.read.letters || [];
       var selD = state.read.digraphs || [];
       var totalFilters = selL.length + selD.length;
       if (totalFilters === 0 || (selL.length === SINGLE_LETTERS.length && selD.length === DIGRAPHS.length)) {
+        if (!base.length) return { items: READ_WORDS, fallback: true };
         return { items: base, fallback: false };
       }
       var matched = base.filter(function(item){
@@ -1879,7 +1882,7 @@
         }
         return false;
       });
-      if (!matched.length) return { items: base, fallback: true };
+      if (!matched.length) return { items: base.length ? base : READ_WORDS, fallback: true };
       return { items: matched, fallback: false };
     }
 
@@ -1915,12 +1918,13 @@
     }
 
     function renderSettings() {
-      var c = document.getElementById("settings-container"), panels = "", sub = "", title = "";
+      var c = document.getElementById("settings-container"), panels = "", sub = "", title = "", setupId = "";
 
       if (activeGame === "read") {
         title = "Lesen &amp; Rätseln";
+        setupId = "setup-lesen";
         var fInfo = getFilteredReadPool();
-        var matchText = fInfo.fallback ? "0 direkte Treffer (zeigt alle)" : (fInfo.items.length + " passende Wörter/Sätze");
+        var matchText = fInfo.fallback ? "0 direkte Treffer (zeigt Ersatz)" : (fInfo.items.length + " passende Wörter/Sätze");
 
         panels =
           '<div class="set-panel pat-mint"><span class="opt-label">Spielart:</span><div class="chip-row">' +
@@ -1928,11 +1932,14 @@
           chipBtn("read","mode","quiz","🖼️ Bild-Rätsel","sel-green") +
           chipBtn("read","mode","mix","🎲 Gemischt","sel-green") +
           '</div></div>' +
-          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
-          chipBtn("read","diff","all","🎲 Alle") +
-          chipBtn("read","diff","leicht","🌱 Leicht") +
-          chipBtn("read","diff","mittel","⭐ Mittel") +
-          chipBtn("read","diff","schwer","🚀 Schwer") +
+          '<div class="set-panel pat-peach"><div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
+          '<span class="opt-label" style="margin:0;">Schwierigkeitsgrad:</span>' +
+          '<span class="gold-pill" style="cursor:default;font-size:0.86rem;padding:4px 12px;">' + matchText + '</span></div>' +
+          '<div class="chip-row">' +
+          chipBtn("read","diff","all","Alle","sel-orange") +
+          chipBtn("read","diff","easy","🟢 Leicht","sel-green") +
+          chipBtn("read","diff","medium","🟡 Mittel","sel-orange") +
+          chipBtn("read","diff","hard","🔴 Schwer") +
           '</div></div>' +
           '<div class="set-panel pat-sky"><span class="opt-label">Wörter &amp; Sätze:</span><div class="chip-row">' +
           chipBtn("read","cat","all","Alle gemischt","sel-blue") +
@@ -1975,30 +1982,32 @@
 
       } else if (activeGame === "article") {
         title = "Der, Die, Das?";
+        setupId = "setup-artikel";
         panels =
-          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
-          chipBtn("article","diff","all","🎲 Alle") +
-          chipBtn("article","diff","leicht","🌱 Leicht") +
-          chipBtn("article","diff","mittel","⭐ Mittel") +
-          chipBtn("article","diff","schwer","🚀 Schwer") +
-          '</div></div>' +
-          '<div class="set-panel pat-pink"><span class="opt-label">Themen-Auswahl:</span><div class="chip-row">' +
+          '<div class="set-panel pat-pink"><span class="opt-label">Thema:</span><div class="chip-row">' +
           chipBtn("article","theme","all","Alle gemischt") +
           chipBtn("article","theme","tiere","Tiere") +
           chipBtn("article","theme","essen","Essen") +
           chipBtn("article","theme","natur","Natur") +
           chipBtn("article","theme","alltag","Alltag") +
+          '</div></div>' +
+          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
+          chipBtn("article","diff","all","Alle","sel-orange") +
+          chipBtn("article","diff","easy","🟢 Leicht","sel-green") +
+          chipBtn("article","diff","medium","🟡 Mittel","sel-orange") +
+          chipBtn("article","diff","hard","🔴 Schwer") +
           '</div></div>';
         sub = accBlock("artEx", "acc-c2", "✨ Lesehilfen",
           '<div class="chip-row">' +
           chipBtn("article","syllable",true,"Silbenschrift Blau/Rot an","sel-purple") +
           chipBtn("article","syllable",false,"Einfarbig","sel-purple") +
-          chipBtn("article","showImg",true,"Bild zeigen an","sel-blue") +
+          chipBtn("article","showImg",true,"Bild an","sel-blue") +
           chipBtn("article","showImg",false,"Bild aus","sel-blue") +
           '</div>') + buildSaveAcc();
 
       } else if (activeGame === "clock") {
         title = "Uhr-Zauber";
+        setupId = "setup-uhr";
         panels =
           '<div class="set-panel pat-lavender"><span class="opt-label">Spielart:</span><div class="chip-row">' +
           chipBtn("clock","mode","read","👀 Uhr ablesen","sel-blue") +
@@ -2006,85 +2015,83 @@
           chipBtn("clock","mode","story","📖 Uhr-Geschichten","sel-blue") +
           chipBtn("clock","mode","mix","🎲 Gemischt","sel-blue") + '</div></div>' +
           '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
-          chipBtn("clock","diff",1,"🌱 Leicht (Volle Std.)") +
-          chipBtn("clock","diff",2,"⭐ Mittel (Volle &amp; Halbe)") +
-          chipBtn("clock","diff",3,"🚀 Schwer (Viertel &amp; 5 Min.)") + '</div></div>';
+          chipBtn("clock","diff",1,"🟢 Leicht (volle Std.)","sel-green") +
+          chipBtn("clock","diff",2,"🟡 Mittel (halb/Viertel)","sel-orange") +
+          chipBtn("clock","diff",3,"🔴 Schwer (5 Min.)") + '</div></div>';
         sub = accBlock("clkEx", "acc-c2", "🕒 Uhr-Optionen",
           '<span class="opt-label">Zeitformat:</span><div class="chip-row" style="margin-bottom:10px;">' +
           chipBtn("clock","format24",false,"12h-Format","sel-blue") + chipBtn("clock","format24",true,"24h-Format","sel-blue") + '</div>' +
-          '<span class="opt-label">Minuten-Zahlen 5–60 am Rand:</span><div class="chip-row">' +
+          '<span class="opt-label">Minuten-Zahlen (5–60) am Rand:</span><div class="chip-row">' +
           chipBtn("clock","minRing",true,"An","sel-green") + chipBtn("clock","minRing",false,"Aus","sel-green") + '</div>') +
           buildSaveAcc();
 
       } else if (activeGame === "calendar") {
         title = "Wochen- &amp; Jahres-Reise";
+        setupId = "setup-kalender";
         panels =
-          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
-          chipBtn("calendar","diff","leicht","🌱 Leicht") +
-          chipBtn("calendar","diff","mittel","⭐ Mittel") +
-          chipBtn("calendar","diff","schwer","🚀 Schwer") +
+          '<div class="set-panel pat-mint"><span class="opt-label">Aufgabenart:</span><div class="chip-row">' +
+          chipBtn("calendar","taskType","mix","🎲 Gemischt","sel-green") +
+          chipBtn("calendar","taskType","day","Wochentage","sel-green") +
+          chipBtn("calendar","taskType","month","Monate","sel-green") +
+          chipBtn("calendar","taskType","season","Jahreszeiten","sel-green") +
+          chipBtn("calendar","taskType","beforeafter","Davor &amp; Danach","sel-green") +
           '</div></div>' +
-          '<div class="set-panel pat-mint"><span class="opt-label">Thema:</span><div class="chip-row">' +
-          chipBtn("calendar","topic","all","Alle gemischt","sel-green") +
-          chipBtn("calendar","topic","day","Wochentage","sel-green") +
-          chipBtn("calendar","topic","month","Monate","sel-green") +
-          chipBtn("calendar","topic","season","Jahreszeiten","sel-green") +
+          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
+          chipBtn("calendar","diff","all","Alle","sel-orange") +
+          chipBtn("calendar","diff","easy","🟢 Leicht","sel-green") +
+          chipBtn("calendar","diff","medium","🟡 Mittel","sel-orange") +
+          chipBtn("calendar","diff","hard","🔴 Schwer") +
           '</div></div>';
-        sub = accBlock("calEx", "acc-c3", "📅 Aufgabenarten",
-          '<div class="chip-row">' +
-          chipBtn("calendar","taskType","mix","Gemischt","sel-blue") +
-          chipBtn("calendar","taskType","beforeafter","Davor &amp; Danach","sel-blue") +
-          chipBtn("calendar","taskType","order","Reihenfolge &amp; Zählen","sel-blue") +
-          chipBtn("calendar","taskType","quiz","Quiz &amp; Zuordnen","sel-blue") +
-          '</div>') + buildSaveAcc();
+        sub = buildSaveAcc();
 
       } else if (activeGame === "math") {
         title = "Rechen-Spaß";
+        setupId = "setup-rechnen";
         panels =
           '<div class="set-panel pat-mint"><span class="opt-label">Rechenart:</span><div class="chip-row">' +
-          chipBtn("math","op","plus","+ Plus","sel-blue") +
-          chipBtn("math","op","minus","− Minus","sel-blue") +
+          chipBtn("math","op","plus","Plus +","sel-blue") +
+          chipBtn("math","op","minus","Minus −","sel-blue") +
           chipBtn("math","op","mix","🎲 Gemischt","sel-blue") + '</div></div>' +
-          '<div class="set-panel pat-peach"><span class="opt-label">Zahlenraum (gestaffelt bis 100):</span><div class="chip-row">' +
-          chipBtn("math","level",1,"Bis 10") +
-          chipBtn("math","level",2,"Bis 20 (ohne ZÜ)") +
-          chipBtn("math","level",3,"Bis 20 (mit ZÜ)") +
-          chipBtn("math","level",4,"Bis 30") +
-          chipBtn("math","level",5,"Bis 50") +
-          chipBtn("math","level",6,"Bis 100 (ohne ZÜ)") +
-          chipBtn("math","level",7,"Bis 100 (mit ZÜ)") +
+          '<div class="set-panel pat-peach"><span class="opt-label">Zahlenraum &amp; Schwierigkeit:</span><div class="chip-row">' +
+          chipBtn("math","level",1,"Bis 10 (Leicht)","sel-green") +
+          chipBtn("math","level",2,"Bis 20 ohne ZÜ","sel-green") +
+          chipBtn("math","level",3,"Bis 20 mit ZÜ","sel-orange") +
+          chipBtn("math","level",4,"Bis 30","sel-orange") +
+          chipBtn("math","level",5,"Bis 50","sel-orange") +
+          chipBtn("math","level",6,"Bis 100 ohne ZÜ") +
+          chipBtn("math","level",7,"Bis 100 mit ZÜ (Schwer)") +
           '</div></div>';
         sub = accBlock("mathEx", "acc-c4", "🧮 Rechenhilfen &amp; Antwort-Art",
           '<span class="opt-label">Antwort-Art:</span><div class="chip-row" style="margin-bottom:10px;">' +
           chipBtn("math","answerMode","choices","4 Auswahl-Buttons","sel-blue") +
           chipBtn("math","answerMode","pad","🔢 Zahlen-Tastatur","sel-blue") + '</div>' +
-          '<span class="opt-label">Punkte-Hilfe (Zehner-/Zwanzigerfeld):</span><div class="chip-row" style="margin-bottom:10px;">' +
+          '<span class="opt-label">Zwanzigerfeld (Punkte-Hilfe):</span><div class="chip-row" style="margin-bottom:10px;">' +
           chipBtn("math","dots",true,"An","sel-green") + chipBtn("math","dots",false,"Aus","sel-green") + '</div>' +
-          '<span class="opt-label">Stellenwert-Farben (Zehner blau, Einer rot):</span><div class="chip-row">' +
+          '<span class="opt-label">Stellenwert-Farben (Zehner blau / Einer rot):</span><div class="chip-row">' +
           chipBtn("math","placeColors",true,"An","sel-purple") + chipBtn("math","placeColors",false,"Aus","sel-purple") + '</div>') +
           buildSaveAcc();
 
       } else {
         title = "Bilder-Memory";
+        setupId = "setup-memory";
         panels =
-          '<div class="set-panel pat-sky"><span class="opt-label">Anzahl Paare:</span><div class="chip-row">' +
-          chipBtn("memory","pairs",10,"10 Paare (20 Karten)","sel-blue") +
-          chipBtn("memory","pairs",20,"20 Paare (40 Karten)","sel-blue") +
-          chipBtn("memory","pairs",30,"30 Paare (60 Karten)","sel-blue") + '</div></div>';
-        sub = accBlock("memEx", "acc-c1", "🃏 Memory-Optionen",
-          '<span class="opt-label">Motiv-Auswahl:</span><div class="chip-row" style="margin-bottom:10px;">' +
+          '<div class="set-panel pat-peach"><span class="opt-label">Paare &amp; Schwierigkeit:</span><div class="chip-row">' +
+          chipBtn("memory","pairs",10,"10 Paare (Leicht)","sel-green") +
+          chipBtn("memory","pairs",20,"20 Paare (Mittel)","sel-orange") +
+          chipBtn("memory","pairs",30,"30 Paare (Schwer)") + '</div></div>' +
+          '<div class="set-panel pat-sky"><span class="opt-label">Thema:</span><div class="chip-row">' +
           chipBtn("memory","theme","all","Alle gemischt","sel-blue") +
           chipBtn("memory","theme","tiere","Tiere","sel-blue") +
-          chipBtn("memory","theme","natur","Natur &amp; Blumen","sel-blue") +
-          chipBtn("memory","theme","zauber","Zauber &amp; Märchen","sel-blue") +
-          chipBtn("memory","theme","alltag","Alltag &amp; Essen","sel-blue") + '</div>' +
+          chipBtn("memory","theme","natur","Natur &amp; Garten","sel-blue") +
+          chipBtn("memory","theme","alltag","Alltag &amp; Spielzeug","sel-blue") + '</div></div>';
+        sub = accBlock("memEx", "acc-c1", "🃏 Memory-Optionen",
           '<span class="opt-label">Start-Vorschau:</span><div class="chip-row" style="margin-bottom:10px;">' +
           chipBtn("memory","preview",0,"Aus","sel-green") +
-          chipBtn("memory","preview",3,"3 Sekunden","sel-green") +
-          chipBtn("memory","preview",5,"5 Sekunden","sel-green") + '</div>' +
+          chipBtn("memory","preview",3,"3 Sek.","sel-green") +
+          chipBtn("memory","preview",5,"5 Sek.","sel-green") + '</div>' +
           '<span class="opt-label">Zug-Zähler:</span><div class="chip-row" style="margin-bottom:10px;">' +
           chipBtn("memory","showMoves",true,"An","sel-blue") + chipBtn("memory","showMoves",false,"Aus","sel-blue") + '</div>' +
-          '<span class="opt-label">Kartenrücken-Farbe:</span><div class="chip-row">' +
+          '<span class="opt-label">Kartenrücken:</span><div class="chip-row">' +
           chipBtn("memory","cardBack","lila","Lila-Glitzer","sel-purple") +
           chipBtn("memory","cardBack","rosa","Rosa-Blüte","sel-purple") +
           chipBtn("memory","cardBack","blau","Himmelblau-Stern","sel-purple") + '</div>') +
@@ -2092,13 +2099,14 @@
       }
 
       c.innerHTML =
+        '<div id="' + setupId + '" style="width:100%;display:flex;flex-direction:column;gap:14px;">' +
         '<h1 class="rainbow-title" style="cursor:default;font-size:clamp(2rem,8vw,3.2rem);color:#5b21b6;-webkit-text-stroke:3.5px #fff;paint-order:stroke fill;">' + title + '</h1>' +
         panels +
         '<button type="button" class="btn-3d btn-green btn-lg btn-block" data-action="start-game">▶ Los geht’s!</button>' +
         '<div class="more-wrapper">' +
         '<button type="button" class="btn-3d btn-orange more-toggle-btn" data-action="toggle-more">' +
         '<span>⚙️ Weitere Einstellungen</span><span>' + (moreOpen ? "▲" : "▼") + '</span></button>' +
-        '<div class="more-body' + (moreOpen ? " open" : "") + '">' + sub + '</div></div>';
+        '<div class="more-body' + (moreOpen ? " open" : "") + '">' + sub + '</div></div></div>';
     }
 
     function startGame() {
@@ -2120,7 +2128,7 @@
     function renderReadRound() {
       var stage = document.getElementById("play-stage");
       var fInfo = getFilteredReadPool();
-      if (fInfo.fallback) showToast("Keine Treffer für diesen Filter – zeige alle Wörter!");
+      if (fInfo.fallback) showToast("Keine direkten Treffer – zeige Ersatz-Wörter!");
       var deckKey = "read_" + state.read.cat + "_" + (state.read.diff || "all") + "_" + state.read.letters.join("") + "_" + state.read.digraphs.join("");
       var pick = nextFromDeck(deckKey, fInfo.items);
       curItem = pick.item;
@@ -2169,6 +2177,12 @@
         if (byD.length) pool = byD;
       }
       var pick = nextFromDeck("art_" + th + "_" + df, pool);
+      curItem = pick.item;
+      setProgress("Aufgabe " + pick.idx + " / " + pick.total);
+
+      stage.innerHTML =
+        '<div id="art-img" class="big-emoji" style="display:' + (state.article.showImg ? "block" : "none") + ';">' + curItem.emoji + '</div>' +
+        '<div class="ribbon-banner"><div class="read-text size-word">' +
         '<span id="art-blank" style="color:#db2777;">___</span> ' + formatSyllables(curItem.syl, curItem.word, state.article.syllable) + '</div></div>' +
         '<div id="fb" class="feedback">Welcher Artikel passt?</div>' +
         '<div class="chip-row" style="justify-content:center;width:100%;">' +
@@ -2228,8 +2242,8 @@
       var stage = document.getElementById("play-stage");
       var mode = state.clock.mode === "mix" ? ["read","set","story"][Math.floor(Math.random() * 3)] : state.clock.mode;
       var d = state.clock.diff;
-      var mins = d === 1 ? [0] : (d === 2 ? [0,30] : [0,5,10,15,20,25,30,35,40,45,50,55]);
-      var mStep = d === 1 ? 60 : (d === 2 ? 30 : 5);
+      var mins = d === 1 ? [0] : (d === 2 ? [0,15,30,45] : [0,5,10,15,20,25,30,35,40,45,50,55]);
+      var mStep = d === 1 ? 60 : (d === 2 ? 15 : 5);
 
       if (mode === "story") {
         var sp = nextFromDeck("clk_story", TIME_STORIES), st = sp.item;
@@ -2295,15 +2309,23 @@
 
     function renderCalendarRound() {
       var stage = document.getElementById("play-stage");
-      var diff = state.calendar.diff || "leicht";
-      var topic = state.calendar.topic === "all" ? ["day","month","season"][Math.floor(Math.random() * 3)] : state.calendar.topic;
-      var tType = state.calendar.taskType === "mix"
-        ? (diff === "leicht" ? (Math.random() < 0.7 ? "beforeafter" : "quiz") : (diff === "mittel" ? (Math.random() < 0.5 ? "beforeafter" : "quiz") : ["beforeafter","order","quiz"][Math.floor(Math.random() * 3)]))
-        : state.calendar.taskType;
+      var diff = state.calendar.diff || "all";
+      var effDiff = diff === "all" ? ["easy","medium","hard"][Math.floor(Math.random() * 3)] : diff;
+      var tType = state.calendar.taskType || "mix";
+      var mode = tType === "mix" ? ["day","month","season","beforeafter"][Math.floor(Math.random() * 4)] : tType;
+
       var question = "", ans = "", opts = [], badge = germanCalBadgeSvg();
 
-      if (tType === "order") {
-        if (topic === "day") {
+      if (mode === "season") {
+        var smi = Math.floor(Math.random() * 12);
+        question = "Zu welcher Jahreszeit gehört der <span style=\"color:#db2777;\">" + MONTHS[smi] + "</span>?";
+        ans = MONTH_SEASONS[smi];
+        opts = SEASONS.slice();
+        var sIco = ans === "Frühling" ? "🌸" : (ans === "Sommer" ? "☀️" : (ans === "Herbst" ? "🍂" : "⛄"));
+        badge = '<div class="big-emoji">' + sIco + '</div>';
+        setProgress("Jahreszeiten");
+      } else if (effDiff === "hard" && (mode === "day" || mode === "month") && Math.random() < 0.5) {
+        if (mode === "day") {
           var di = Math.floor(Math.random() * 7);
           question = "Der wievielte Tag der Woche ist <span style=\"color:#db2777;\">" + DAYS[di] + "</span>?";
           ans = (di + 1) + ". Tag";
@@ -2317,26 +2339,18 @@
           while (opts.length < 4) { var cm = (1 + Math.floor(Math.random() * 12)) + ". Monat"; if (opts.indexOf(cm) === -1) opts.push(cm); }
         }
         setProgress("Reihenfolge & Zählen");
-      } else if (tType === "quiz") {
-        var smi = Math.floor(Math.random() * 12);
-        question = "Zu welcher Jahreszeit gehört der <span style=\"color:#db2777;\">" + MONTHS[smi] + "</span>?";
-        ans = MONTH_SEASONS[smi];
-        opts = SEASONS.slice();
-        var sIco = ans === "Frühling" ? "🌸" : (ans === "Sommer" ? "☀️" : (ans === "Herbst" ? "🍂" : "⛄"));
-        badge = '<div class="big-emoji">' + sIco + '</div>';
-        setProgress("Quiz & Zuordnen");
       } else {
-        var list = topic === "day" ? DAYS : (topic === "season" ? SEASONS : MONTHS);
+        var list = mode === "day" ? DAYS : (mode === "month" ? MONTHS : (Math.random() < 0.5 ? DAYS : MONTHS));
         var i = Math.floor(Math.random() * list.length);
-        var isAfter = diff === "leicht" ? true : (Math.random() < 0.5);
-        var step = (diff === "schwer" && Math.random() < 0.45) ? 2 : 1;
+        var isAfter = effDiff === "easy" ? true : (Math.random() < 0.5);
+        var step = (effDiff === "hard" && Math.random() < 0.45) ? 2 : 1;
         ans = list[(i + (isAfter ? step : -step) + list.length) % list.length];
         question = step === 2
-          ? ("Was kommt " + (isAfter ? "übermorgen / 2 weiter nach" : "2 Schritte vor") + " <span style=\"color:#db2777;\">" + list[i] + "</span>?")
+          ? ("Was kommt " + (isAfter ? "2 Schritte nach" : "2 Schritte vor") + " <span style=\"color:#db2777;\">" + list[i] + "</span>?")
           : ("Was kommt " + (isAfter ? "nach" : "vor") + " <span style=\"color:#db2777;\">" + list[i] + "</span>?");
         opts = [ans];
         while (opts.length < 4) { var c = list[Math.floor(Math.random() * list.length)]; if (opts.indexOf(c) === -1) opts.push(c); }
-        setProgress("Davor & Danach");
+        setProgress(mode === "day" ? "Wochentage" : (mode === "month" ? "Monate" : "Davor & Danach"));
       }
 
       stage.innerHTML =
@@ -2426,15 +2440,14 @@
     var MEM_THEMES = {
       tiere:  ["🐶","🐱","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🐔","🐧","🐦","🦆","🦉","🐴","🐝","🐞","🦋","🐢","🐬","🐳","🦒","🦓","🐘","🦔","🦜"],
       natur:  ["🌸","🌺","🌻","🌹","🌷","🌼","🍀","🌿","🍁","🍄","🌲","🌳","🌴","🌵","☀️","🌙","⭐","🌈","☁️","❄️","🔥","💧","🍎","🍐","🍓","🍒","🍉","🍌","🍇","🍍"],
-      zauber: ["🦄","👑","💎","🪄","🧚","🧜‍♀️","🏰","🐉","🔮","🌟","✨","💫","🎀","🎈","🎁","🎉","🎭","🩰","🎨","🎵","🎸","🎹","🚀","🪐","🎇","💖","🧸","🫧","🏆","🌠"],
-      alltag: ["🧁","🍰","🍩","🍪","🍦","🍭","🍕","🍞","🧀","🥛","🧃","⚽","🚲","🚗","🚂","⛵","🏠","📖","✏️","🕒","🛏️","🪑","💡","👗","👒","👟","👜","🕶️","☂️","🎒"]
+      alltag: ["🧸","🦄","👑","🎈","🎁","🎨","🎵","⚽","🚲","🚗","🚂","⛵","🏠","📖","✏️","🕒","🧁","🍰","🍩","🍪","🍦","🍭","🍕","🍞","👗","👒","👟","👜","🕶️","🎒"]
     };
     var memFlipped = [], memMatched = 0, memMoves = 0, memLock = false, memTotalPairs = 10;
 
     function getMemorySymbols(pairs, theme) {
       var pool = [];
       if (theme !== "all" && MEM_THEMES[theme]) pool = shuffle(MEM_THEMES[theme]);
-      var allPools = shuffle([].concat(MEM_THEMES.tiere, MEM_THEMES.natur, MEM_THEMES.zauber, MEM_THEMES.alltag));
+      var allPools = shuffle([].concat(MEM_THEMES.tiere, MEM_THEMES.natur, MEM_THEMES.alltag));
       for (var i = 0; i < allPools.length && pool.length < pairs; i++) {
         if (pool.indexOf(allPools[i]) === -1) pool.push(allPools[i]);
       }
