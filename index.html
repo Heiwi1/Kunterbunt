@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/jpeg" href="icon.jpg">
+  <link rel="apple-touch-icon" href="icon.jpg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#bae6fd">
+  <title>Kunterbunt</title>
+  <style>
+    :root {
+      --font-ui: 'Trebuchet MS', 'Arial Rounded MT Bold', 'Segoe UI Rounded', system-ui, sans-serif;
+      --font-school: 'Comic Sans MS', 'Chalkboard SE', 'Segoe Print', var(--font-ui);
+      --ink: #2e1065;
+      --safe-bot: max(20px, env(safe-area-inset-bottom, 0px));
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-ui);
+      color: var(--ink);
+      background: linear-gradient(145deg, #bae6fd 0%, #ddd6fe 42%, #fbcfe8 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* ================= FULL-BLEED PORTRAIT SCREENS ================= */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      min-height: 100dvh;
+      position: relative;
+      z-index: 2;
+      padding: 12px 12px var(--safe-bot);
+      gap: 12px;
+    }
+    .screen.active { display: flex; }
+    body.mode-tablet .screen {
+      padding: 18px 24px var(--safe-bot);
+      gap: 16px;
+    }
+
+    /* Pastel diagonal wave & subtle polka-dot background ONLY (no floating emojis) */
+    #screen-hub, #screen-settings, #screen-game, #screen-stickers {
+      background-color: #e0f2fe;
+      background-image:
+        radial-gradient(rgba(255,255,255,0.62) 2.4px, transparent 2.9px),
+        radial-gradient(rgba(255,255,255,0.34) 1.7px, transparent 2.1px),
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.16) 0 36px, rgba(255,255,255,0) 36px 72px),
+        linear-gradient(145deg, #bae6fd 0%, #ddd6fe 38%, #fbcfe8 72%, #fed7aa 100%);
+      background-size: 42px 42px, 24px 24px, 100% 100%, 100% 100%;
+      background-position: 0 0, 12px 12px, 0 0, 0 0;
+      background-attachment: fixed;
+    }
+
+    /* ================= 1. START SCREEN & FULL-SCREEN STAR VORTEX ================= */
+    #screen-start {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      justify-content: space-between;
+      padding: 14px 14px max(44px, calc(env(safe-area-inset-bottom, 0px) + 28px));
+      background: linear-gradient(180deg, #93c5fd 0%, #ddd6fe 42%, #fbcfe8 70%, #bbf7d0 100%);
+      cursor: pointer;
+      user-select: none;
+    }
+    body.mode-tablet #screen-start {
+      padding: 20px 24px max(54px, calc(env(safe-area-inset-bottom, 0px) + 36px));
+    }
+
+    #start-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    #start-bg-fallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #start-bg-fallback svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #swirl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .start-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+    .start-top-bar > * { pointer-events: auto; }
+
+    .start-img-helper {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 2.5px solid rgba(255,255,255,0.96);
+      background: rgba(255,255,255,0.9);
+      color: #5b21b6;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.86rem;
+      box-shadow: 0 4px 12px rgba(46,16,101,0.18);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .start-img-helper.visible { display: inline-flex; }
+
+    .start-fallback-bottom {
+      width: 100%;
+      display: none;
+      justify-content: center;
+      position: relative;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+    .start-fallback-bottom.visible { display: flex; }
+
+    /* ================= GLOSSY 3D BUTTONS & SHARED UI ================= */
+    .topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 15;
+    }
+    .topbar-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    body.mode-tablet .topbar-group { gap: 10px; }
+
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 46px;
+      border: 3px solid rgba(255,255,255,0.96);
+      border-radius: 20px;
+      padding: 9px 15px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #fff;
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      box-shadow: 0 6px 0 #5b21b6, 0 10px 20px rgba(45,20,90,0.22), inset 0 2px 0 rgba(255,255,255,0.58);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      line-height: 1.12;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.22);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #5b21b6, 0 4px 10px rgba(45,20,90,0.18), inset 0 2px 0 rgba(255,255,255,0.35);
+    }
+
+    .btn-sm { min-height: 40px; padding: 6px 12px; font-size: 0.88rem; border-radius: 16px; border-width: 2.5px; }
+    .btn-hub-act { min-height: 54px; padding: 9px 16px; font-size: 1rem; border-radius: 18px; }
+    .btn-lg { min-height: 62px; padding: 13px 26px; font-size: 1.3rem; border-radius: 26px; }
+    .btn-block { width: 100%; }
+
+    body.mode-tablet .btn-3d { min-height: 60px; padding: 12px 22px; font-size: 1.26rem; border-radius: 24px; }
+    body.mode-tablet .btn-sm { min-height: 50px; padding: 8px 16px; font-size: 1.06rem; border-radius: 18px; }
+    body.mode-tablet .btn-hub-act { min-height: 66px; padding: 12px 22px; font-size: 1.26rem; border-radius: 22px; }
+    body.mode-tablet .btn-lg { min-height: 80px; padding: 18px 34px; font-size: 1.65rem; border-radius: 30px; }
+
+    .btn-pink   { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); box-shadow: 0 6px 0 #9d174d, 0 10px 20px rgba(45,20,90,0.22), inset 0 2px 0 rgba(255,255,255,0.58); }
+    .btn-pink:active { box-shadow: 0 2px 0 #9d174d; }
+    .btn-blue   { background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%); box-shadow: 0 6px 0 #1e40af, 0 10px 20px rgba(45,20,90,0.22), inset 0 2px 0 rgba(255,255,255,0.58); }
+    .btn-blue:active { box-shadow: 0 2px 0 #1e40af; }
+    .btn-green  { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); box-shadow: 0 6px 0 #166534, 0 10px 20px rgba(45,20,90,0.22), inset 0 2px 0 rgba(255,255,255,0.58); }
+    .btn-green:active { box-shadow: 0 2px 0 #166534; }
+    .btn-orange { background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; text-shadow: none; box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(45,20,90,0.2), inset 0 2px 0 rgba(255,255,255,0.75); }
+    .btn-orange:active { box-shadow: 0 2px 0 #b45309; }
+    .btn-red    { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%); box-shadow: 0 6px 0 #9f1239, 0 10px 20px rgba(45,20,90,0.22), inset 0 2px 0 rgba(255,255,255,0.58); }
+    .btn-red:active { box-shadow: 0 2px 0 #9f1239; }
+    .btn-fs     { background: linear-gradient(180deg, #60a5fa 0%, #0284c7 100%); box-shadow: 0 6px 0 #075985, 0 10px 20px rgba(45,20,90,0.22), inset 0 2px 0 rgba(255,255,255,0.58); }
+    .btn-fs:active { box-shadow: 0 2px 0 #075985; }
+    .btn-fs.is-fs { background: linear-gradient(180deg, #c084fc 0%, #7c3aed 100%); box-shadow: 0 6px 0 #5b21b6; }
+
+    .gold-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border: 3px solid #fff;
+      box-shadow: 0 5px 0 #ca8a04, 0 8px 16px rgba(161,98,7,0.2), inset 0 2px 0 rgba(255,255,255,0.72);
+      color: #713f12;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    body.mode-tablet .gold-pill { padding: 10px 20px; font-size: 1.18rem; }
+
+    /* Distinct Handy / Tablet SVG Switcher (ONLY inside settings) */
+    .mode-switch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.96);
+      border: 3px solid #fff;
+      box-shadow: 0 5px 0 #c4b5fd, 0 8px 16px rgba(45,20,90,0.16);
+    }
+    .mode-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 17px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #4c1d95;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    body.mode-tablet .mode-switch-btn { padding: 12px 24px; font-size: 1.24rem; }
+    .mode-switch-btn.active {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #1e40af, inset 0 2px 0 rgba(255,255,255,0.55);
+    }
+    .mode-switch-btn svg { display: block; flex-shrink: 0; }
+
+    /* 3D Rainbow Title */
+    .rainbow-title {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(2rem, 6.2vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    body.mode-tablet .rainbow-title { font-size: clamp(2.5rem, 5vw, 3.4rem); }
+    .rainbow-title span {
+      display: inline-block;
+      -webkit-text-stroke: 4px #ffffff;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 5px 0 rgba(46,16,101,0.28));
+    }
+    body.mode-tablet .rainbow-title span { -webkit-text-stroke: 5px #ffffff; }
+
+    /* ================= 2. HUB: TALL STARRY TOP BAR & DECORATED STICKERHEFT BUTTON ================= */
+    .hub-topbar {
+      width: 100%;
+      min-height: 104px;
+      padding: 12px 16px;
+      border-radius: 28px;
+      border: 4px solid #ffffff;
+      background-color: #dbeafe;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60' viewBox='0 0 90 60'%3E%3Cpath d='M16 6 L18 11 L23 11 L19 14 L20.5 19 L16 16 L11.5 19 L13 14 L9 11 L14 11 Z' fill='%23fde047' opacity='0.95'/%3E%3Cpath d='M62 24 L63.6 28 L68 28 L64.5 30.5 L65.8 34.5 L62 32 L58.2 34.5 L59.5 30.5 L56 28 L60.4 28 Z' fill='%23ffffff' opacity='0.96'/%3E%3Cpath d='M42 42 L43.3 45.2 L46.8 45.2 L44 47.2 L45 50.5 L42 48.5 L39 50.5 L40 47.2 L37.2 45.2 L40.7 45.2 Z' fill='%23facc15' opacity='0.92'/%3E%3Ccircle cx='78' cy='10' r='2.5' fill='%23ffffff' opacity='0.94'/%3E%3Ccircle cx='12' cy='46' r='2.2' fill='%23fef08a' opacity='0.96'/%3E%3C/svg%3E"),
+        linear-gradient(125deg, #bae6fd 0%, #e9d5ff 50%, #fbcfe8 100%);
+      background-size: 90px 60px, 100% 100%;
+      box-shadow: 0 7px 0 #a78bfa, 0 14px 26px rgba(76,29,149,0.2), inset 0 3px 0 rgba(255,255,255,0.88);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 12;
+    }
+    body.mode-tablet .hub-topbar {
+      min-height: 124px;
+      padding: 14px 24px;
+      border-radius: 34px;
+      border-width: 5px;
+      gap: 18px;
+    }
+    .hub-brand { display: flex; align-items: center; flex-shrink: 0; }
+    .hub-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    body.mode-tablet .hub-right { gap: 14px; }
+
+    /* Richly patterned 3D Stickerheft Button (stars, hearts, butterflies, flowers, sparkles, dots) */
+    .sticker-hub-btn {
+      flex: 0 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 72px;
+      padding: 8px 18px 8px 14px;
+      border-radius: 26px;
+      border: 4px solid #ffffff;
+      background-color: #f472b6;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='76' viewBox='0 0 120 76'%3E%3Cpath d='M16 10 L18.2 15 L23.5 15.4 L19.4 18.8 L20.8 24 L16 21.1 L11.2 24 L12.6 18.8 L8.5 15.4 L13.8 15 Z' fill='%23fef08a' opacity='0.52'/%3E%3Cpath d='M58 14 C56 10 51 11 51 15 C51 19 58 23 58 23 C58 23 65 19 65 15 C65 11 60 10 58 14 Z' fill='%23ffffff' opacity='0.44'/%3E%3Cpath d='M98 18 C94 12 88 14 91 20 C93 23 98 23 98 23 C98 23 103 23 105 20 C108 14 102 12 98 18 Z' fill='%23bae6fd' opacity='0.55'/%3E%3Ccircle cx='34' cy='54' r='4.2' fill='%23fde047' opacity='0.52'/%3E%3Ccircle cx='34' cy='47' r='3.6' fill='%23ffffff' opacity='0.46'/%3E%3Ccircle cx='34' cy='61' r='3.6' fill='%23ffffff' opacity='0.46'/%3E%3Ccircle cx='27' cy='54' r='3.6' fill='%23ffffff' opacity='0.46'/%3E%3Ccircle cx='41' cy='54' r='3.6' fill='%23ffffff' opacity='0.46'/%3E%3Cpath d='M82 48 L84 54 L90 56 L84 58 L82 64 L80 58 L74 56 L80 54 Z' fill='%23ffffff' opacity='0.56'/%3E%3Ccircle cx='12' cy='60' r='2.8' fill='%23ffffff' opacity='0.45'/%3E%3Ccircle cx='110' cy='52' r='3.2' fill='%23fef08a' opacity='0.52'/%3E%3C/svg%3E"),
+        linear-gradient(135deg, #fde047 0%, #f472b6 52%, #a855f7 100%);
+      background-size: 120px 76px, 100% 100%;
+      box-shadow: 0 7px 0 #9d174d, 0 12px 24px rgba(157,23,77,0.3), inset 0 3px 0 rgba(255,255,255,0.82);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .sticker-hub-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #9d174d; }
+    body.mode-tablet .sticker-hub-btn {
+      min-height: 86px;
+      padding: 10px 24px 10px 18px;
+      border-radius: 30px;
+      gap: 15px;
+    }
+    .shb-svg { width: 54px; height: 54px; flex-shrink: 0; filter: drop-shadow(0 4px 6px rgba(91,33,182,0.32)); }
+    body.mode-tablet .shb-svg { width: 68px; height: 68px; }
+    .shb-text {
+      font-weight: 900;
+      font-size: 1.18rem;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(112,26,117,0.52);
+      white-space: nowrap;
+    }
+    body.mode-tablet .shb-text { font-size: 1.56rem; }
+    .shb-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 100%);
+      border: 2.5px solid #ffffff;
+      color: #713f12;
+      font-weight: 900;
+      font-size: 0.94rem;
+      box-shadow: 0 3px 0 #ca8a04;
+      white-space: nowrap;
+    }
+    body.mode-tablet .shb-badge { font-size: 1.2rem; padding: 6px 16px; }
+
+    @media (max-width: 640px) {
+      .hub-topbar { flex-wrap: wrap; justify-content: space-between; padding: 12px 12px 14px; gap: 10px; }
+      .hub-brand { order: 1; }
+      .hub-right { order: 2; gap: 6px; }
+      .sticker-hub-btn { order: 3; width: 100%; justify-content: center; }
+    }
+
+    .menu-grid {
+      width: 100%;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 12px;
+    }
+    body.mode-tablet .menu-grid { gap: 18px; }
+
+    .game-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 16px 12px;
+      min-height: 150px;
+      border-radius: 28px;
+      border: 4px solid rgba(255,255,255,0.95);
+      color: #fff;
+      font-family: var(--font-ui);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.22);
+      transition: transform 0.08s ease;
+    }
+    .game-tile:active { transform: translateY(5px); }
+    .tile-icon { width: 66px; height: 66px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.22)); }
+    .tile-icon svg { width: 100%; height: 100%; display: block; }
+    .tile-title { font-size: clamp(1.1rem, 4.3vw, 1.42rem); font-weight: 800; line-height: 1.14; }
+    .tile-sub   { font-size: clamp(0.82rem, 3vw, 1rem); opacity: 0.96; font-weight: 600; }
+
+    body.mode-tablet .game-tile { min-height: 210px; padding: 24px 20px; border-radius: 34px; gap: 12px; }
+    body.mode-tablet .tile-icon { width: 94px; height: 94px; }
+    body.mode-tablet .tile-title { font-size: 1.88rem; }
+    body.mode-tablet .tile-sub   { font-size: 1.22rem; }
+
+    .gt-read  { background: linear-gradient(155deg, #38bdf8 0%, #2563eb 100%); box-shadow: 0 8px 0 #1e40af, 0 14px 24px rgba(30,64,175,0.26), inset 0 3px 0 rgba(255,255,255,0.52); }
+    .gt-art   { background: linear-gradient(155deg, #fb7185 0%, #db2777 100%); box-shadow: 0 8px 0 #9d174d, 0 14px 24px rgba(157,23,77,0.26), inset 0 3px 0 rgba(255,255,255,0.52); }
+    .gt-clock { background: linear-gradient(155deg, #c084fc 0%, #7c3aed 100%); box-shadow: 0 8px 0 #5b21b6, 0 14px 24px rgba(91,33,182,0.26), inset 0 3px 0 rgba(255,255,255,0.52); }
+    .gt-cal   { background: linear-gradient(155deg, #2dd4bf 0%, #059669 100%); box-shadow: 0 8px 0 #065f46, 0 14px 24px rgba(6,95,70,0.26), inset 0 3px 0 rgba(255,255,255,0.52); }
+    .gt-math  { background: linear-gradient(155deg, #facc15 0%, #ea580c 100%); box-shadow: 0 8px 0 #9a3412, 0 14px 24px rgba(154,52,18,0.26), inset 0 3px 0 rgba(255,255,255,0.52); }
+    .gt-mem   { background: linear-gradient(155deg, #f472b6 0%, #9d174d 100%); box-shadow: 0 8px 0 #831843, 0 14px 24px rgba(131,24,67,0.26), inset 0 3px 0 rgba(255,255,255,0.52); }
+
+    /* ================= 3. FULL-WIDTH COLORFUL SETTINGS PANELS ================= */
+    .set-panel {
+      width: 100%;
+      border-radius: 26px;
+      padding: 15px 16px;
+      border: 4px solid var(--pb, #2dd4bf);
+      box-shadow: 0 6px 0 var(--ps, #0f766e), 0 12px 20px rgba(45,20,90,0.14), inset 0 2px 0 rgba(255,255,255,0.85);
+    }
+    body.mode-tablet .set-panel { padding: 20px 24px; border-radius: 32px; border-width: 5px; }
+
+    .pat-mint     { --pb: #2dd4bf; --ps: #0f766e; background-color: #ccfbf1; background-image: radial-gradient(rgba(13,148,136,0.16) 3px, transparent 3.4px); background-size: 22px 22px; }
+    .pat-peach    { --pb: #fb923c; --ps: #c2410c; background-color: #ffedd5; background-image: repeating-linear-gradient(-45deg, rgba(234,88,12,0.08) 0 10px, transparent 10px 20px); }
+    .pat-sky      { --pb: #38bdf8; --ps: #0369a1; background-color: #e0f2fe; background-image: radial-gradient(rgba(2,132,199,0.15) 3px, transparent 3.4px); background-size: 24px 24px; }
+    .pat-lavender { --pb: #a78bfa; --ps: #6d28d9; background-color: #f3e8ff; background-image: radial-gradient(rgba(124,58,237,0.14) 2.8px, transparent 3.2px); background-size: 20px 20px; }
+    .pat-pink     { --pb: #f472b6; --ps: #be185d; background-color: #fce7f3; background-image: repeating-linear-gradient(45deg, rgba(219,39,119,0.07) 0 12px, transparent 12px 24px); }
+
+    .opt-label { display: block; font-weight: 800; font-size: 1.04rem; color: #4c1d95; margin: 0 0 10px; }
+    body.mode-tablet .opt-label { font-size: 1.4rem; margin: 0 0 14px; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    body.mode-tablet .chip-row { gap: 11px; }
+
+    .chip {
+      border: 3px solid #fff;
+      border-radius: 18px;
+      padding: 9px 14px;
+      min-height: 44px;
+      background: linear-gradient(180deg, #fff 0%, #f5f3ff 100%);
+      color: #4c1d95;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 5px 0 #c4b5fd, inset 0 2px 0 rgba(255,255,255,0.8);
+      transition: transform 0.08s ease;
+    }
+    body.mode-tablet .chip { padding: 13px 20px; min-height: 56px; font-size: 1.22rem; border-radius: 22px; }
+    .chip:active { transform: translateY(3px); }
+    .chip.selected { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); color: #fff; box-shadow: 0 5px 0 #9d174d, inset 0 2px 0 rgba(255,255,255,0.55); }
+    .chip.sel-blue.selected   { background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%); box-shadow: 0 5px 0 #1e40af; }
+    .chip.sel-green.selected  { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); box-shadow: 0 5px 0 #166534; }
+    .chip.sel-purple.selected { background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); box-shadow: 0 5px 0 #5b21b6; }
+
+    /* Compact letter/digraph pills */
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    body.mode-tablet .letter-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 9px; }
+    .digraph-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+      gap: 7px;
+    }
+    body.mode-tablet .digraph-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 9px; }
+    .pill-mini {
+      padding: 8px 4px;
+      min-height: 42px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      text-align: center;
+    }
+    body.mode-tablet .pill-mini { min-height: 52px; font-size: 1.2rem; border-radius: 16px; }
+
+    .more-wrapper { width: 100%; }
+    .more-toggle-btn { width: 100%; justify-content: space-between; }
+    .more-body { display: none; margin-top: 12px; flex-direction: column; gap: 10px; }
+    .more-body.open { display: flex; }
+
+    .acc-item {
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid #fff;
+      background: rgba(255,255,255,0.93);
+      box-shadow: 0 6px 0 rgba(45,20,90,0.16);
+    }
+    .acc-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: none;
+      padding: 14px 18px;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: #fff;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    body.mode-tablet .acc-head { padding: 18px 24px; font-size: 1.34rem; }
+    .acc-c1 { background: linear-gradient(90deg, #ec4899, #f472b6); }
+    .acc-c2 { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+    .acc-c3 { background: linear-gradient(90deg, #10b981, #34d399); }
+    .acc-c4 { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #451a03; }
+    .acc-c5 { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .acc-content { display: none; padding: 14px 16px 18px; }
+    body.mode-tablet .acc-content { padding: 18px 22px 22px; }
+    .acc-item.open .acc-content { display: block; }
+
+    /* ================= 4. PLAY STAGE (FULL-WIDTH, NO WHITE BOX) ================= */
+    .play-stage {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      padding: 6px 0;
+      position: relative;
+      z-index: 10;
+    }
+    body.mode-tablet .play-stage { gap: 22px; }
+
+    .ribbon-banner {
+      width: min(100%, 840px);
+      padding: 20px 22px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 52%, #fffbeb 100%);
+      border: 5px solid #fff;
+      box-shadow: 0 0 0 5px #f472b6, 0 0 0 10px #fde047, 0 0 0 15px #4ade80, 0 18px 30px rgba(45,20,90,0.22), inset 0 4px 0 rgba(255,255,255,0.88);
+      margin: 12px 0;
+    }
+    body.mode-tablet .ribbon-banner { padding: 30px 36px; border-radius: 44px; margin: 18px 0; }
+
+    .read-text { font-weight: 900; color: #1e3a8a; line-height: 1.24; word-break: break-word; }
+    .schulschrift { font-family: var(--font-school); letter-spacing: 0.025em; word-spacing: 0.14em; }
+    .size-word   { font-size: clamp(2.5rem, 11vw, 4.2rem); }
+    .size-phrase { font-size: clamp(1.5rem, 6vw, 2.4rem); }
+    .size-sent   { font-size: clamp(1.28rem, 4.6vw, 1.95rem); }
+    body.mode-tablet .size-word   { font-size: clamp(3.8rem, 8.4vw, 5.5rem); }
+    body.mode-tablet .size-phrase { font-size: clamp(2.2rem, 4.8vw, 3.2rem); }
+    body.mode-tablet .size-sent   { font-size: clamp(1.85rem, 3.6vw, 2.55rem); }
+
+    .syl-a { color: #1d4ed8; }
+    .syl-b { color: #dc2626; }
+
+    .big-emoji { font-size: clamp(4.2rem, 17vw, 6.4rem); line-height: 1.05; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.16)); }
+    body.mode-tablet .big-emoji { font-size: clamp(6rem, 13vw, 8.4rem); }
+
+    .feedback { min-height: 28px; font-size: 1.14rem; font-weight: 800; color: #5b21b6; text-shadow: 0 2px 0 rgba(255,255,255,0.88); }
+    body.mode-tablet .feedback { font-size: 1.56rem; }
+
+    .ans-grid { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    body.mode-tablet .ans-grid { gap: 18px; }
+
+    .ans-btn {
+      min-height: 68px;
+      padding: 14px 12px;
+      border-radius: 26px;
+      border: 4px solid rgba(255,255,255,0.95);
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: clamp(1.14rem, 4.6vw, 1.56rem);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.08s ease;
+    }
+    .ans-btn:active { transform: translateY(4px); }
+    body.mode-tablet .ans-btn { min-height: 100px; padding: 20px 16px; border-radius: 32px; font-size: clamp(1.7rem, 4vw, 2.25rem); }
+
+    .ans-c0 { background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%); color: #451a03; box-shadow: 0 7px 0 #b45309, 0 12px 20px rgba(180,83,9,0.22), inset 0 3px 0 rgba(255,255,255,0.75); }
+    .ans-c1 { background: linear-gradient(180deg, #fda4af 0%, #f43f5e 100%); color: #fff;    box-shadow: 0 7px 0 #be123c, 0 12px 20px rgba(190,18,60,0.22), inset 0 3px 0 rgba(255,255,255,0.55); }
+    .ans-c2 { background: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%); color: #064e3b; box-shadow: 0 7px 0 #047857, 0 12px 20px rgba(4,120,87,0.22), inset 0 3px 0 rgba(255,255,255,0.65); }
+    .ans-c3 { background: linear-gradient(180deg, #a5b4fc 0%, #6366f1 100%); color: #fff;    box-shadow: 0 7px 0 #4338ca, 0 12px 20px rgba(67,56,202,0.22), inset 0 3px 0 rgba(255,255,255,0.55); }
+
+    .ans-btn.ok  { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%) !important; color: #fff !important; box-shadow: 0 7px 0 #166534 !important; }
+    .ans-btn.bad { background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%) !important; color: #fff !important; box-shadow: 0 7px 0 #9f1239 !important; animation: shake 0.28s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+    /* Clock, Calendar, Math */
+    .clock-wrap { width: min(74vw, 275px); height: min(74vw, 275px); }
+    body.mode-tablet .clock-wrap { width: clamp(330px, 48vw, 430px); height: clamp(330px, 48vw, 430px); }
+    .digital-box { padding: 9px 22px; border-radius: 18px; background: #1e1b4b; color: #fde047; border: 3px solid #fff; font-size: 1.55rem; font-weight: 800; letter-spacing: 0.08em; box-shadow: 0 6px 14px rgba(30,27,75,0.28); }
+    body.mode-tablet .digital-box { font-size: 2.2rem; padding: 12px 32px; }
+
+    .cal-badge-wrap { width: 104px; height: 104px; filter: drop-shadow(0 8px 14px rgba(6,95,70,0.24)); }
+    body.mode-tablet .cal-badge-wrap { width: 144px; height: 144px; }
+
+    .ten-frame { display: inline-grid; grid-template-columns: repeat(5, 25px); gap: 6px; padding: 10px; border-radius: 18px; background: rgba(255,255,255,0.92); border: 3px solid #c4b5fd; box-shadow: 0 5px 0 #a78bfa; }
+    body.mode-tablet .ten-frame { grid-template-columns: repeat(5, 40px); gap: 9px; padding: 14px; }
+    .dot { width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; }
+    body.mode-tablet .dot { width: 40px; height: 40px; }
+    .dot.blue { background: #3b82f6; box-shadow: inset 0 -3px 0 #1d4ed8; }
+    .dot.pink { background: #ec4899; box-shadow: inset 0 -3px 0 #be185d; }
+    .dot.crossed { background: #fecdd3; border: 2px dashed #e11d48; }
+    /* Stellenwert-Farben: Zehner blau, Einer rot */
+    .num-t { color: #2563eb; }
+    .num-e { color: #dc2626; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; max-width: 340px; }
+    body.mode-tablet .keypad { max-width: 500px; gap: 14px; }
+
+    /* Memory Grid (10, 20, 30 pairs responsive portrait) */
+    .mem-grid { width: 100%; display: grid; gap: 6px; perspective: 900px; }
+    body.mode-tablet .mem-grid { gap: 9px; }
+    .mem-grid.mem-dense { gap: 4px; }
+    body.mode-tablet .mem-grid.mem-dense { gap: 6px; }
+    .mem-card { position: relative; aspect-ratio: 1 / 1; border: none; background: transparent; padding: 0; cursor: pointer; touch-action: manipulation; transform-style: preserve-3d; transition: transform 0.34s ease; }
+    .mem-card.flipped, .mem-card.matched { transform: rotateY(180deg); }
+    .mem-face { position: absolute; inset: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 3px solid #fff; box-shadow: 0 4px 0 rgba(45,20,90,0.22); font-size: clamp(1.45rem, 6.2vw, 2.4rem); }
+    body.mode-tablet .mem-face { border-radius: 18px; border-width: 3.5px; font-size: clamp(2.1rem, 5.2vw, 3.5rem); }
+    .mem-grid.mem-p20 .mem-face { border-radius: 12px; font-size: clamp(1.2rem, 5vw, 1.9rem); }
+    body.mode-tablet .mem-grid.mem-p20 .mem-face { font-size: clamp(1.75rem, 4.2vw, 2.7rem); }
+    .mem-grid.mem-dense .mem-face { border-radius: 10px; border-width: 2px; font-size: clamp(1rem, 4.2vw, 1.55rem); box-shadow: 0 3px 0 rgba(45,20,90,0.2); }
+    body.mode-tablet .mem-grid.mem-dense .mem-face { border-radius: 13px; border-width: 2.5px; font-size: clamp(1.5rem, 3.4vw, 2.25rem); }
+
+    .mem-back-lila { background: linear-gradient(135deg, #c084fc, #7c3aed); color: #fef08a; }
+    .mem-back-rosa { background: linear-gradient(135deg, #f472b6, #db2777); color: #fef08a; }
+    .mem-back-blau { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fef08a; }
+    .mem-front { background: #fff; transform: rotateY(180deg); border-color: #f472b6; }
+    .mem-card.matched .mem-front { background: #dcfce7; border-color: #22c55e; }
+
+    /* Sticker Book */
+    .album-tabs { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .sticker-grid { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    body.mode-tablet .sticker-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+    .sticker-slot { padding: 12px 4px; border-radius: 20px; background: rgba(255,255,255,0.78); border: 3px dashed #c4b5fd; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 0.78rem; font-weight: 800; color: #7e22ce; text-align: center; }
+    body.mode-tablet .sticker-slot { padding: 18px 8px; border-radius: 24px; font-size: 1.02rem; }
+    .sticker-slot.unlocked { background: linear-gradient(180deg, #fef9c3 0%, #fde047 100%); border: 3px solid #fff; color: #713f12; box-shadow: 0 5px 0 #ca8a04; }
+    .sticker-slot .s-ico { font-size: 2.05rem; }
+    body.mode-tablet .sticker-slot .s-ico { font-size: 3rem; }
+    .prog-track { width: 100%; height: 16px; border-radius: 999px; background: rgba(255,255,255,0.88); border: 2.5px solid #fff; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.12); }
+    body.mode-tablet .prog-track { height: 22px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, #facc15, #f472b6, #8b5cf6); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Modals, toast, confetti */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(46,16,101,0.56); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 440px; background: linear-gradient(180deg, #fff 0%, #fdf2f8 100%); border: 5px solid #fff; border-radius: 32px; padding: 26px; text-align: center; box-shadow: 0 18px 40px rgba(46,16,101,0.35); }
+    body.mode-tablet .modal-box { max-width: 560px; padding: 34px; }
+
+    .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: #2e1065; color: #fff; padding: 12px 24px; border-radius: 999px; font-weight: 800; font-size: 0.96rem; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 1200; box-shadow: 0 8px 20px rgba(0,0,0,0.28); text-align: center; max-width: 92vw; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .confetti-p { position: fixed; top: -12px; width: 11px; height: 15px; border-radius: 3px; pointer-events: none; z-index: 1100; animation: confFall 2.2s linear forwards; }
+    @keyframes confFall { to { transform: translateY(108vh) rotate(720deg); opacity: 0.2; } }
+
+    /* ================= 5. SAD 3D SVG SMILEY OVERLAY ================= */
+    #sad-smiley-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(46,16,101,0.24);
+      z-index: 1300;
+      cursor: pointer;
+    }
+    #sad-smiley-overlay.show { display: flex; animation: sadFadeIn 0.16s ease forwards; }
+    #sad-smiley-overlay.compact {
+      background: transparent;
+      pointer-events: none;
+      align-items: flex-end;
+      padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+    }
+    .sad-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 22px 26px;
+      border-radius: 34px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fee2e2 100%);
+      border: 5px solid #ffffff;
+      box-shadow: 0 10px 0 #fb7185, 0 20px 44px rgba(46,16,101,0.34);
+      animation: sadPopShake 0.68s cubic-bezier(0.22,1.2,0.36,1) forwards;
+    }
+    #sad-smiley-overlay.compact .sad-card {
+      flex-direction: row;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border-width: 4px;
+      box-shadow: 0 6px 0 #fb7185, 0 12px 26px rgba(46,16,101,0.28);
+      pointer-events: auto;
+    }
+    .sad-svg-wrap { width: 126px; height: 126px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 8px 12px rgba(180,83,9,0.28)); }
+    body.mode-tablet .sad-svg-wrap { width: 158px; height: 158px; }
+    #sad-smiley-overlay.compact .sad-svg-wrap { width: 54px; height: 54px; }
+    .sad-tear { transform-box: fill-box; transform-origin: center top; animation: tearDrop 1.1s ease-in forwards; }
+    @keyframes tearDrop { 0%{transform:translateY(0) scale(.85);opacity:.95} 65%{transform:translateY(9px) scale(1.06);opacity:1} 100%{transform:translateY(15px) scale(.9);opacity:.72} }
+    @keyframes sadFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sadPopShake { 0%{transform:scale(.55) rotate(0deg);opacity:0} 35%{transform:scale(1.07) rotate(-4deg);opacity:1} 55%{transform:scale(1) rotate(5deg)} 75%{transform:scale(1) rotate(-4deg)} 90%{transform:scale(1) rotate(2deg)} 100%{transform:scale(1) rotate(0deg)} }
+    .sad-banner {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 0 #9f1239;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(1.02rem, 4.2vw, 1.32rem);
+      text-align: center;
+    }
+    body.mode-tablet .sad-banner { font-size: 1.6rem; padding: 13px 28px; }
+    #sad-smiley-overlay.compact .sad-banner { font-size: 1rem; padding: 7px 16px; }
+  </style>
+</head>
+<body class="mode-handy">
+
+  <!-- Full-Screen Star Vortex Canvas -->
+  <canvas id="swirl-canvas" aria-hidden="true"></canvas>
+
+  <!-- ================= SCREEN 1: START SCREEN ================= -->
+  <section id="screen-start" class="screen active" data-action="start-swirl">
+    <!-- Lush Pastel Blossom Garden SVG Fallback (shown only if start-bg.jpg is missing) -->
+    <div id="start-bg-fallback" aria-hidden="true">
+      <svg viewBox="0 0 800 1200" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#93c5fd"/>
+            <stop offset="44%" stop-color="#ddd6fe"/>
+            <stop offset="76%" stop-color="#fbcfe8"/>
+            <stop offset="100%" stop-color="#fce7f3"/>
+          </linearGradient>
+          <linearGradient id="fbHill1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bbf7d0"/>
+            <stop offset="100%" stop-color="#86efac"/>
+          </linearGradient>
+          <linearGradient id="fbHill2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#86efac"/>
+            <stop offset="100%" stop-color="#4ade80"/>
+          </linearGradient>
+          <filter id="fbShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="8" stdDeviation="4" flood-color="#4c1d95" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+        <rect width="800" height="1200" fill="url(#fbSky)"/>
+        <g fill="none" stroke-linecap="round" opacity="0.74">
+          <path d="M-40 690 Q400 100 840 690" stroke="#fb7185" stroke-width="26"/>
+          <path d="M-10 690 Q400 140 810 690" stroke="#fbbf24" stroke-width="24"/>
+          <path d="M20 690 Q400 180 780 690" stroke="#4ade80" stroke-width="22"/>
+          <path d="M50 690 Q400 220 750 690" stroke="#38bdf8" stroke-width="22"/>
+          <path d="M80 690 Q400 260 720 690" stroke="#c084fc" stroke-width="22"/>
+        </g>
+        <g filter="url(#fbShadow)" font-family="Trebuchet MS, Arial Rounded MT Bold, sans-serif" font-weight="900" font-size="108" text-anchor="middle" stroke="#ffffff" stroke-width="14" paint-order="stroke fill">
+          <text x="112" y="245" fill="#ef4444">K</text>
+          <text x="182" y="252" fill="#f97316">u</text>
+          <text x="242" y="244" fill="#eab308">n</text>
+          <text x="298" y="250" fill="#22c55e">t</text>
+          <text x="352" y="244" fill="#06b6d4">e</text>
+          <text x="410" y="250" fill="#3b82f6">r</text>
+          <text x="472" y="245" fill="#8b5cf6">b</text>
+          <text x="538" y="252" fill="#ec4899">u</text>
+          <text x="606" y="244" fill="#f97316">n</text>
+          <text x="668" y="250" fill="#ef4444">t</text>
+        </g>
+        <g fill="#ffffff" opacity="0.88">
+          <ellipse cx="140" cy="360" rx="88" ry="36"/><ellipse cx="108" cy="342" rx="44" ry="30"/><ellipse cx="172" cy="338" rx="46" ry="34"/>
+          <ellipse cx="665" cy="390" rx="92" ry="36"/><ellipse cx="630" cy="372" rx="46" ry="30"/><ellipse cx="700" cy="368" rx="48" ry="34"/>
+        </g>
+        <g>
+          <rect x="66" y="560" width="30" height="175" rx="12" fill="#92400e"/>
+          <circle cx="82" cy="505" r="92" fill="#fbcfe8"/><circle cx="34" cy="542" r="64" fill="#f9a8d4"/><circle cx="134" cy="536" r="68" fill="#fce7f3"/>
+          <rect x="704" y="555" width="30" height="180" rx="12" fill="#92400e"/>
+          <circle cx="718" cy="498" r="94" fill="#fbcfe8"/><circle cx="668" cy="534" r="64" fill="#f9a8d4"/><circle cx="766" cy="528" r="66" fill="#fce7f3"/>
+        </g>
+        <path d="M0 740 Q220 635 440 725 T800 695 V1200 H0 Z" fill="url(#fbHill1)"/>
+        <path d="M0 830 Q200 745 420 825 T800 795 V1200 H0 Z" fill="url(#fbHill2)"/>
+        <g>
+          <circle cx="72" cy="1068" r="26" fill="#fbcfe8"/><circle cx="72" cy="1068" r="10" fill="#fde047"/>
+          <circle cx="155" cy="1125" r="22" fill="#ffffff"/><circle cx="155" cy="1125" r="8" fill="#facc15"/>
+          <circle cx="242" cy="1088" r="24" fill="#e9d5ff"/><circle cx="242" cy="1088" r="9" fill="#fef08a"/>
+          <circle cx="556" cy="1092" r="24" fill="#fbcfe8"/><circle cx="556" cy="1092" r="9" fill="#fde047"/>
+          <circle cx="648" cy="1128" r="22" fill="#ffffff"/><circle cx="648" cy="1128" r="8" fill="#facc15"/>
+          <circle cx="734" cy="1068" r="26" fill="#e9d5ff"/><circle cx="734" cy="1068" r="10" fill="#fde047"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Primary Full-Bleed Start Image -->
+    <img id="start-bg-img" src="start-bg.jpg" alt="Kunterbunt" />
+
+    <div class="start-top-bar">
+      <div>
+        <button type="button" class="start-img-helper" id="btn-load-start-img" data-action="pick-start-img">🖼️ Bild laden</button>
+        <input type="file" id="input-start-img" accept="image/*" hidden />
+      </div>
+      <button type="button" class="btn-3d btn-pink btn-sm" id="btn-sound-start" data-action="toggle-sound">Ton an</button>
+    </div>
+
+    <div class="start-fallback-bottom" id="start-fallback-bottom">
+      <button type="button" class="btn-3d btn-blue btn-lg" style="width:min(100%, 420px);" data-action="start-swirl">Weiter →</button>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 2: HUB (SPIELE-AUSWAHL) ================= -->
+  <section id="screen-hub" class="screen">
+    <div class="hub-topbar">
+      <div class="hub-brand">
+        <span class="rainbow-title" id="hub-title" data-action="go-start" role="button" aria-label="Zur Startseite"></span>
+      </div>
+
+      <button type="button" class="sticker-hub-btn" data-action="open-stickers" aria-label="Stickerheft öffnen">
+        <svg class="shb-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M8 18 Q20 11 32 18 Q44 11 56 18 V50 Q44 43 32 50 Q20 43 8 50 Z" fill="#fffbeb" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M32 18 V50" stroke="#db2777" stroke-width="3"/>
+          <path d="M19 26 L21.4 31 L26.8 31.4 L22.6 34.8 L23.9 40 L19 37.2 L14.1 40 L15.4 34.8 L11.2 31.4 L16.6 31 Z" fill="#facc15" stroke="#d97706" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M45 30 C43 26 38 27 38 31 C38 35 45 39 45 39 C45 39 52 35 52 31 C52 27 47 26 45 30 Z" fill="#ec4899" stroke="#be185d" stroke-width="1.4"/>
+          <circle cx="45" cy="22" r="3" fill="#38bdf8"/>
+        </svg>
+        <span class="shb-text">Stickerheft</span>
+        <span class="shb-badge" id="hub-sticker-badge">0 / 48</span>
+      </button>
+
+      <div class="hub-right">
+        <button type="button" class="btn-3d btn-pink btn-hub-act" id="btn-sound-hub" data-action="toggle-sound">Ton an</button>
+        <button type="button" class="btn-3d btn-fs btn-hub-act" data-fs-btn="1" data-action="toggle-fs" aria-label="Vollbild">⛶ Vollbild</button>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <button type="button" class="game-tile gt-read" data-action="open-game" data-game="read">
+        <span class="tile-icon">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M8 18 Q20 12 32 19 Q44 12 56 18 V50 Q44 44 32 51 Q20 44 8 50 Z" fill="#e0f2fe" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 19 V51" stroke="#2563eb" stroke-width="3"/>
+            <path d="M14 27 H26 M14 34 H26 M14 41 H23" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+            <path d="M38 27 H50 M38 34 H50 M38 41 H46" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="tile-title">Lesen &amp; Rätseln</span>
+        <span class="tile-sub">Wörter, Sätze &amp; Bild-Rätsel</span>
+      </button>
+
+      <button type="button" class="game-tile gt-art" data-action="open-game" data-game="article">
+        <span class="tile-icon">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M14 14 H34 L52 32 L34 50 L14 30 Z" fill="#fff1f2" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="23" cy="23" r="4" fill="#be185d"/>
+            <circle cx="29" cy="34" r="4.5" fill="#2563eb"/>
+            <circle cx="36" cy="40" r="4.5" fill="#e11d48"/>
+            <circle cx="42" cy="33" r="4.5" fill="#16a34a"/>
+          </svg>
+        </span>
+        <span class="tile-title">Der, Die, Das?</span>
+        <span class="tile-sub">Artikel üben</span>
+      </button>
+
+      <button type="button" class="game-tile gt-clock" data-action="open-game" data-game="clock">
+        <span class="tile-icon">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="22.5" fill="#facc15"/>
+            <circle cx="32" cy="32" r="19" fill="#fffdf7" stroke="#38bdf8" stroke-width="2.5"/>
+            <line x1="32" y1="32" x2="32" y2="18" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="32" y1="32" x2="42" y2="37" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="3.5" fill="#f59e0b"/>
+          </svg>
+        </span>
+        <span class="tile-title">Uhr-Zauber</span>
+        <span class="tile-sub">Uhr lesen, stellen &amp; Rätsel</span>
+      </button>
+
+      <button type="button" class="game-tile gt-cal" data-action="open-game" data-game="calendar">
+        <span class="tile-icon">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="9" y="14" width="46" height="41" rx="8" fill="#ffffff" stroke="#065f46" stroke-width="3"/>
+            <path d="M9 22 Q9 14 17 14 H47 Q55 14 55 22 V29 H9 Z" fill="#f43f5e"/>
+            <rect x="19" y="8" width="6" height="10" rx="3" fill="#fde047" stroke="#065f46" stroke-width="2"/>
+            <rect x="39" y="8" width="6" height="10" rx="3" fill="#fde047" stroke="#065f46" stroke-width="2"/>
+            <text x="32" y="25" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff" font-family="Trebuchet MS, sans-serif">MAI</text>
+            <text x="32" y="47" text-anchor="middle" font-size="18" font-weight="900" fill="#065f46" font-family="Trebuchet MS, sans-serif">17</text>
+          </svg>
+        </span>
+        <span class="tile-title">Wochen- &amp; Jahres-Reise</span>
+        <span class="tile-sub">Tage, Monate &amp; Jahreszeiten</span>
+      </button>
+
+      <button type="button" class="game-tile gt-math" data-action="open-game" data-game="math">
+        <span class="tile-icon">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="6" y="8" width="25" height="25" rx="8" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/>
+            <path d="M18.5 14 V27 M12 20.5 H25" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="33" y="31" width="25" height="25" rx="8" fill="#f43f5e" stroke="#ffffff" stroke-width="3"/>
+            <path d="M39.5 43.5 H51.5" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="tile-title">Rechen-Spaß</span>
+        <span class="tile-sub">Plus &amp; Minus bis 100</span>
+      </button>
+
+      <button type="button" class="game-tile gt-mem" data-action="open-game" data-game="memory">
+        <span class="tile-icon">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="9" y="13" width="28" height="38" rx="7" transform="rotate(-10 23 32)" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+            <path d="M22 25 L24.2 30 L29.5 30.5 L25.5 34 L26.7 39 L22 36.2 L17.3 39 L18.5 34 L14.5 30.5 L19.8 30 Z" fill="#f97316"/>
+            <rect x="27" y="13" width="28" height="38" rx="7" transform="rotate(8 41 32)" fill="#ffffff" stroke="#ffffff" stroke-width="3"/>
+            <path d="M41 33 C37 26 30 28 33 34 C35 38 41 38 41 38 C41 38 47 38 49 34 C52 28 45 26 41 33 Z" fill="#c084fc"/>
+            <circle cx="41" cy="30" r="2.2" fill="#7c3aed"/>
+          </svg>
+        </span>
+        <span class="tile-title">Bilder-Memory</span>
+        <span class="tile-sub">10, 20 oder 30 Paare</span>
+      </button>
+    </div>
+
+    <!-- Collapsible bottom accordion (collapsed by default) -->
+    <div class="more-wrapper">
+      <button type="button" class="btn-3d btn-orange more-toggle-btn" data-action="toggle-hub-acc">
+        <span>⚙️ Ansicht &amp; Spielstand</span>
+        <span id="hub-acc-arrow">▼</span>
+      </button>
+      <div class="more-body" id="hub-acc-body">
+        <div class="set-panel pat-lavender">
+          <span class="opt-label">Geräte-Ansicht:</span>
+          <div class="chip-row" style="margin-bottom:14px;" id="hub-device-slot"></div>
+          <div class="chip-row">
+            <button type="button" class="btn-3d btn-green btn-sm" data-action="save-now">💾 Speichern</button>
+            <button type="button" class="btn-3d btn-blue btn-sm" data-action="shuffle-decks">🔀 Neu mischen</button>
+            <button type="button" class="btn-3d btn-red btn-sm" data-action="confirm-reset-all">🗑️ Zurücksetzen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 3: GAME SETTINGS ================= -->
+  <section id="screen-settings" class="screen">
+    <div class="topbar">
+      <button type="button" class="btn-3d btn-sm" data-action="go-hub">← Spiele</button>
+      <div class="topbar-group">
+        <button type="button" class="gold-pill" data-action="open-stickers">Sticker (<span id="set-sticker-cnt">0</span> / 48)</button>
+        <button type="button" class="btn-3d btn-pink btn-sm" id="btn-sound-set" data-action="toggle-sound">Ton an</button>
+        <button type="button" class="btn-3d btn-fs btn-sm" data-fs-btn="1" data-action="toggle-fs" aria-label="Vollbild">⛶ Vollbild</button>
+      </div>
+    </div>
+    <div id="settings-container" style="width:100%;display:flex;flex-direction:column;gap:14px;"></div>
+  </section>
+
+  <!-- ================= SCREEN 4: ACTIVE GAMEPLAY ================= -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <div class="topbar-group">
+        <button type="button" class="btn-3d btn-sm" data-action="back-settings">← Einstell.</button>
+        <button type="button" class="btn-3d btn-blue btn-sm" data-action="go-hub">⌂ Spiele</button>
+      </div>
+      <div class="topbar-group">
+        <span class="gold-pill" id="play-progress" style="cursor:default;">Aufgabe 1 / 1</span>
+        <button type="button" class="gold-pill" data-action="open-stickers">★ <span id="play-stars">0</span></button>
+        <button type="button" class="btn-3d btn-pink btn-sm" id="btn-sound-play" data-action="toggle-sound">Ton</button>
+        <button type="button" class="btn-3d btn-fs btn-sm" data-fs-btn="1" data-action="toggle-fs" aria-label="Vollbild">⛶ Vollbild</button>
+      </div>
+    </div>
+    <div id="play-stage" class="play-stage"></div>
+  </section>
+
+  <!-- ================= SCREEN 5: MULTI-BOOK STICKER COLLECTION ================= -->
+  <section id="screen-stickers" class="screen">
+    <div class="topbar">
+      <button type="button" class="btn-3d btn-sm" data-action="go-hub">← Spiele</button>
+      <div class="topbar-group">
+        <button type="button" class="btn-3d btn-pink btn-sm" id="btn-sound-st" data-action="toggle-sound">Ton an</button>
+        <button type="button" class="btn-3d btn-fs btn-sm" data-fs-btn="1" data-action="toggle-fs" aria-label="Vollbild">⛶ Vollbild</button>
+      </div>
+    </div>
+    <div class="album-tabs" id="album-tabs"></div>
+    <div class="set-panel pat-lavender" style="text-align:center;">
+      <h2 id="st-album-title" style="margin:0 0 8px;color:#5b21b6;">Regenbogen &amp; Zauberwelt</h2>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <span class="gold-pill" id="st-count-pill" style="cursor:default;">0 / 48 Sticker</span>
+        <span class="gold-pill" id="st-next-pill" style="cursor:default;">Noch 3 ★ bis zum nächsten Sticker!</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="st-prog-fill" style="width:0%;"></div></div>
+    </div>
+    <div class="sticker-grid" id="sticker-grid"></div>
+    <div class="chip-row" style="justify-content:center;width:100%;">
+      <button type="button" class="btn-3d btn-green" data-action="new-album">✨ Neues Heft starten!</button>
+      <button type="button" class="btn-3d btn-red" data-action="confirm-clear-album">🗑️ Aktuelles Heft leeren</button>
+    </div>
+  </section>
+
+  <!-- ================= MODALS ================= -->
+  <div id="modal-new-sticker" class="modal-backdrop" data-action="close-modal-bg" data-modal="modal-new-sticker">
+    <div class="modal-box">
+      <h2 style="margin:0;color:#db2777;">✨ Neuer Sticker! ✨</h2>
+      <div id="new-sticker-emoji" style="font-size:5.2rem;margin:14px 0;">🦄</div>
+      <div id="new-sticker-name" style="font-size:1.45rem;font-weight:800;color:#5b21b6;margin-bottom:18px;">Einhorn</div>
+      <button type="button" class="btn-3d btn-green btn-block" data-action="close-modal" data-modal="modal-new-sticker">Super! Weiter</button>
+    </div>
+  </div>
+
+  <div id="modal-album-full" class="modal-backdrop">
+    <div class="modal-box">
+      <h2 style="margin:0;color:#d97706;">Juhu! Heft voll!</h2>
+      <div style="font-size:4.2rem;margin:10px 0;">🏆🎉✨</div>
+      <p id="full-album-text" style="font-size:1.2rem;font-weight:800;color:#5b21b6;margin:0 0 18px;">Dein Sticker-Heft ist komplett voll!</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <button type="button" class="btn-3d btn-green btn-block" data-action="full-new-album">✨ Neues Heft starten!</button>
+        <button type="button" class="btn-3d btn-red btn-block" data-action="full-clear-album">🗑️ Dieses Heft leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirm-clear" class="modal-backdrop" data-action="close-modal-bg" data-modal="modal-confirm-clear">
+    <div class="modal-box">
+      <h2 style="margin:0;color:#e11d48;">Heft wirklich leeren?</h2>
+      <p style="font-weight:700;color:#4c1d95;margin:12px 0 18px;">Alle Sticker in diesem Heft werden entfernt.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn-3d btn-blue" data-action="close-modal" data-modal="modal-confirm-clear">Abbrechen</button>
+        <button type="button" class="btn-3d btn-red" data-action="do-clear-album">Ja, leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirm-reset" class="modal-backdrop" data-action="close-modal-bg" data-modal="modal-confirm-reset">
+    <div class="modal-box">
+      <h2 style="margin:0;color:#e11d48;">Alles zurücksetzen?</h2>
+      <p style="font-weight:700;color:#4c1d95;margin:12px 0 18px;">Alle Sterne und Sticker-Hefte werden gelöscht.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn-3d btn-blue" data-action="close-modal" data-modal="modal-confirm-reset">Abbrechen</button>
+        <button type="button" class="btn-3d btn-red" data-action="do-reset-all">Ja, löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-mem-win" class="modal-backdrop" data-action="close-modal-bg" data-modal="modal-mem-win">
+    <div class="modal-box">
+      <h2 style="margin:0;color:#16a34a;">Super geschafft!</h2>
+      <div style="font-size:4.2rem;margin:10px 0;">🎉⭐🏆</div>
+      <p id="mem-win-text" style="font-size:1.25rem;font-weight:800;color:#5b21b6;margin:0 0 18px;">Alle Paare gefunden!</p>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <button type="button" class="btn-3d btn-green btn-block" data-action="mem-restart">🔄 Nochmal spielen</button>
+        <button type="button" class="btn-3d btn-blue btn-block" data-action="mem-hub">⌂ Zurück</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- ================= SAD 3D SVG SMILEY OVERLAY ================= -->
+  <div id="sad-smiley-overlay" data-action="hide-sad" role="status" aria-live="polite">
+    <div class="sad-card" data-action="hide-sad">
+      <div class="sad-svg-wrap">
+        <svg viewBox="0 0 140 140" width="100%" height="100%" aria-hidden="true">
+          <defs>
+            <radialGradient id="sadFaceGrad" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="52%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </radialGradient>
+            <radialGradient id="sadGloss" cx="50%" cy="22%" r="48%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.72)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </radialGradient>
+            <linearGradient id="sadTearGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#bae6fd"/>
+              <stop offset="55%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <circle cx="70" cy="73" r="58" fill="#b45309"/>
+          <circle cx="70" cy="68" r="58" fill="url(#sadFaceGrad)" stroke="#ffffff" stroke-width="5"/>
+          <ellipse cx="70" cy="40" rx="38" ry="22" fill="url(#sadGloss)"/>
+          <path d="M35 50 Q45 43 56 41" fill="none" stroke="#78350f" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M105 50 Q95 43 84 41" fill="none" stroke="#78350f" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="49" cy="64" r="10.5" fill="#451a03"/>
+          <circle cx="45.5" cy="60.5" r="3.8" fill="#ffffff"/>
+          <circle cx="52.5" cy="67" r="1.8" fill="#fef08a"/>
+          <circle cx="91" cy="64" r="10.5" fill="#451a03"/>
+          <circle cx="87.5" cy="60.5" r="3.8" fill="#ffffff"/>
+          <circle cx="94.5" cy="67" r="1.8" fill="#fef08a"/>
+          <ellipse cx="32" cy="78" rx="9" ry="5.5" fill="#fb7185" opacity="0.45"/>
+          <ellipse cx="108" cy="78" rx="9" ry="5.5" fill="#fb7185" opacity="0.45"/>
+          <path class="sad-tear" d="M51 74 C51 74 42 86 42 92 C42 97.5 46 101 51 101 C56 101 60 97.5 60 92 C60 86 51 74 51 74 Z" fill="url(#sadTearGrad)" stroke="#ffffff" stroke-width="2"/>
+          <path d="M47 98 Q70 79 93 98" fill="none" stroke="#78350f" stroke-width="6.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="sad-banner" id="sad-smiley-text">Fast! Probier es nochmal!</div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    "use strict";
+
+    /* ================= SAFE LOCALSTORAGE (kunterbunt_v1) ================= */
+    var STORAGE_KEY = "kunterbunt_v1";
+    var PREVIEW_IMG_KEY = "kunterbunt_start_bg_preview";
+    var memStore = {};
+    function safeGet(k) {
+      try { return window.localStorage ? window.localStorage.getItem(k) : (memStore[k] || null); }
+      catch (e) { return memStore[k] || null; }
+    }
+    function safeSet(k, v) {
+      memStore[k] = v;
+      try { if (window.localStorage) window.localStorage.setItem(k, v); } catch (e) {}
+    }
+    function safeRemove(k) {
+      delete memStore[k];
+      try { if (window.localStorage) window.localStorage.removeItem(k); } catch (e) {}
+    }
+
+    var RAINBOW_COLS = ["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#8b5cf6","#ec4899"];
+    var SINGLE_LETTERS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z","Ä","Ö","Ü","ß"];
+    var DIGRAPHS = ["ch","sch","ck","eu","äu","ei","au","ie","sp","st","tz","pf","qu","ng","nk"];
+
+    /* ================= MULTI-BOOK 48-STICKER SETS ================= */
+    var STICKER_SETS = [
+      { name: "Heft 1: Regenbogen & Zauberwelt", items: [
+        ["🦄","Einhorn"],["🌈","Regenbogen"],["👑","Krone"],["💎","Diamant"],["🌟","Stern"],["🌙","Mond"],["🔮","Kristall"],["✨","Glitzer"],
+        ["🧜‍♀️","Nixe"],["🪄","Zauberstab"],["🧚","Fee"],["🏰","Schloss"],["👸","Prinzessin"],["🐉","Drache"],["🦋","Falter"],["🌸","Blüte"],
+        ["🌺","Hibiskus"],["🌻","Sonnenblume"],["🍀","Kleeblatt"],["🎀","Schleife"],["🎈","Ballon"],["🧸","Teddy"],["🧁","Cupcake"],["🍓","Erdbeere"],
+        ["🍭","Lutscher"],["🍦","Eis"],["🎨","Malkasten"],["🚀","Rakete"],["🪐","Saturn"],["🎇","Feuerwerk"],["💖","Herz"],["🎵","Musik"],
+        ["🕊️","Taube"],["🐚","Muschel"],["🪼","Qualle"],["☁️","Wolke"],["☀️","Sonne"],["⛅","Sonnenwolke"],["🌷","Tulpe"],["🌹","Rose"],
+        ["🎁","Geschenk"],["🎉","Party"],["💫","Sternschnuppe"],["🪞","Spiegel"],["💍","Ring"],["🧩","Puzzle"],["🏆","Pokal"],["🌠","Wunschstern"]
+      ]},
+      { name: "Heft 2: Tiere, Pferde & Wald", items: [
+        ["🐎","Pferd"],["🐴","Pony"],["🐶","Welpe"],["🐱","Katze"],["🐰","Hase"],["🦊","Fuchs"],["🐼","Panda"],["🦉","Eule"],
+        ["🦩","Flamingo"],["🐬","Delfin"],["🐢","Schildkröte"],["🦔","Igel"],["🐺","Wolf"],["🦌","Reh"],["🐿️","Eichhörnchen"],["🦡","Dachs"],
+        ["🐻","Bär"],["🐨","Koala"],["🦁","Löwe"],["🐯","Tiger"],["🦒","Giraffe"],["🦓","Zebra"],["🐘","Elefant"],["🐧","Pinguin"],
+        ["🐥","Küken"],["🦆","Ente"],["🦢","Schwan"],["🐝","Biene"],["🐞","Marienkäfer"],["🐸","Frosch"],["🐟","Fisch"],["🐳","Wal"],
+        ["🐙","Oktopus"],["🦀","Krabbe"],["🐌","Schnecke"],["🦜","Papagei"],["🦚","Pfau"],["🐑","Schaf"],["🐄","Kuh"],["🐷","Schwein"],
+        ["🐐","Ziege"],["🦙","Lama"],["🦘","Känguru"],["🌲","Tanne"],["🌳","Baum"],["🍄","Pilz"],["🍂","Herbstblatt"],["🌰","Kastanie"]
+      ]},
+      { name: "Heft 3: Tanz, Musik & Sterne", items: [
+        ["🩰","Ballett"],["💃","Tanz"],["🎸","Gitarre"],["🎹","Klavier"],["🥁","Trommel"],["🎻","Geige"],["🪈","Flöte"],["🎺","Trompete"],
+        ["🎤","Mikrofon"],["🎧","Kopfhörer"],["🎶","Noten"],["🎼","Melodie"],["🎭","Bühne"],["🎬","Film"],["📷","Kamera"],["👗","Kleid"],
+        ["👠","Tanzschuh"],["🕶️","Sonnenbrille"],["👜","Tasche"],["💄","Glanz"],["💅","Nagel"],["🛼","Rollschuh"],["🛹","Skateboard"],["🚲","Fahrrad"],
+        ["⚽","Ball"],["🎾","Tennis"],["🤸‍♀️","Turnen"],["🥇","Goldmedaille"],["🎪","Zirkus"],["🎡","Riesenrad"],["🎠","Karussell"],["⭐","Goldstern"],
+        ["🫧","Seifenblase"],["🧋","Bubble Tea"],["🍰","Kuchen"],["🍩","Donut"],["🍪","Keks"],["🍕","Pizza"],["🍉","Melone"],["🍒","Kirschen"],
+        ["🥭","Mango"],["🍍","Ananas"],["💐","Strauß"],["🌻","Blume"],["💌","Freundebrief"],["🏅","Orden"],["🎀","Haarband"],["🎊","Konfetti"]
+      ]}
+    ];
+
+    function getAlbumMeta(idx) {
+      if (idx < STICKER_SETS.length) return STICKER_SETS[idx];
+      return {
+        name: "Heft " + (idx + 1) + ": Glitzer-Bonus-Edition",
+        items: STICKER_SETS[idx % STICKER_SETS.length].items
+      };
+    }
+
+    /* ================= STATE ================= */
+    var DEFAULT_STATE = {
+      sound: true,
+      deviceMode: (window.innerWidth >= 700) ? "tablet" : "handy",
+      stars: 0,
+      albums: [{ id: 0, unlocked: [] }],
+      activeAlbumIdx: 0,
+      read: { mode: "free", cat: "all", letters: [], digraphs: [], syllable: true, schoolFont: true },
+      article: { theme: "all", syllable: true, showImg: true },
+      clock: { mode: "read", diff: 1, format24: false, minRing: true },
+      calendar: { topic: "all", taskType: "mix" },
+      math: { op: "mix", level: 1, dots: true, placeColors: false, answerMode: "choices" },
+      memory: { pairs: 10, theme: "all", preview: 0, showMoves: true, cardBack: "lila" }
+    };
+
+    var state = loadState();
+    var viewAlbumIdx = state.activeAlbumIdx;
+    var activeGame = "read";
+    var moreOpen = false;
+    var hubAccOpen = false;
+    var openAccs = {};
+    var decks = {};
+    var curItem = null;
+    var audioCtx = null;
+    var toastTimer = null;
+    var sadSmileyTimer = null;
+    var memPreviewTimer = null;
+
+    function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+    function loadState() {
+      var base = cloneObj(DEFAULT_STATE);
+      try {
+        var raw = safeGet(STORAGE_KEY);
+        if (!raw) return base;
+        var s = JSON.parse(raw);
+        if (!s || typeof s !== "object") return base;
+        if (typeof s.sound === "boolean") base.sound = s.sound;
+        if (s.deviceMode === "handy" || s.deviceMode === "tablet") base.deviceMode = s.deviceMode;
+        else if (s.deviceMode === "phone") base.deviceMode = "handy";
+        if (typeof s.stars === "number") base.stars = s.stars;
+        if (Array.isArray(s.albums) && s.albums.length) base.albums = s.albums;
+        if (typeof s.activeAlbumIdx === "number" && base.albums[s.activeAlbumIdx]) base.activeAlbumIdx = s.activeAlbumIdx;
+        ["read","article","clock","calendar","math","memory"].forEach(function(k){
+          if (s[k] && typeof s[k] === "object") Object.assign(base[k], s[k]);
+        });
+        if (!Array.isArray(base.read.letters)) base.read.letters = [];
+        if (!Array.isArray(base.read.digraphs)) base.read.digraphs = [];
+        return base;
+      } catch (e) { return base; }
+    }
+    function saveState(msg) {
+      safeSet(STORAGE_KEY, JSON.stringify(state));
+      updateCounters();
+      if (msg) showToast(msg);
+    }
+
+    /* ================= WEB AUDIO API (NO speechSynthesis!) ================= */
+    function getAudio() {
+      if (!state.sound) return null;
+      try {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+    function tone(freq, dur, type, vol, delay) {
+      var ctx = getAudio();
+      if (!ctx) return;
+      try {
+        var t = ctx.currentTime + (delay || 0);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(vol || 0.08, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+    function playClick() { tone(520, 0.065, "triangle", 0.065); }
+    function playFlip() { tone(680, 0.055, "sine", 0.055); tone(820, 0.05, "sine", 0.04, 0.03); }
+    function playCorrect() {
+      tone(523.25, 0.13, "sine", 0.09, 0);
+      tone(659.25, 0.13, "sine", 0.09, 0.09);
+      tone(783.99, 0.24, "sine", 0.1, 0.18);
+    }
+    function playSadOops() {
+      tone(392, 0.15, "sine", 0.075, 0);
+      tone(293.66, 0.28, "sine", 0.08, 0.13);
+    }
+    function playMagicHarp() {
+      var notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
+      notes.forEach(function(f, i) {
+        tone(f, 0.44, "triangle", 0.075, i * 0.11);
+        tone(f * 1.5, 0.26, "sine", 0.03, i * 0.11 + 0.04);
+      });
+    }
+    function playStickerFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){ tone(f, 0.28, "triangle", 0.09, i * 0.11); });
+    }
+    function playWin() {
+      [523.25, 659.25, 783.99, 880, 1046.5].forEach(function(f, i){ tone(f, 0.24, "triangle", 0.09, i * 0.09); });
+    }
+
+    /* ================= FULL-SCREEN STAR VORTEX CANVAS ================= */
+    var swCanvas = document.getElementById("swirl-canvas");
+    var swCtx = swCanvas ? swCanvas.getContext("2d") : null;
+    var swRAF = null;
+    var swMode = "off";
+    var swStartTime = 0;
+    var swSwitched = false;
+    var idleStars = [];
+    var swirlStars = [];
+
+    function resizeSwirlCanvas() {
+      if (!swCanvas) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      swCanvas.width = window.innerWidth * dpr;
+      swCanvas.height = window.innerHeight * dpr;
+      if (swCtx) swCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawStarShape(ctx, x, y, spikes, outerR, innerR, rot) {
+      ctx.beginPath();
+      var total = spikes * 2;
+      for (var i = 0; i < total; i++) {
+        var r = (i % 2 === 0) ? outerR : innerR;
+        var a = rot + (i * Math.PI) / spikes;
+        var px = x + Math.cos(a) * r;
+        var py = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function initIdleStars() {
+      var w = window.innerWidth, h = window.innerHeight;
+      var cols = ["#ffffff","#fef08a","#facc15","#fbcfe8","#bae6fd"];
+      idleStars = [];
+      for (var i = 0; i < 28; i++) {
+        idleStars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: 4 + Math.random() * 7,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.025 + Math.random() * 0.035,
+          color: cols[i % cols.length]
+        });
+      }
+    }
+
+    function initSwirlParticles() {
+      var cols = ["#fef08a","#facc15","#ffffff","#f472b6","#c084fc","#38bdf8","#4ade80","#fb923c"];
+      swirlStars = [];
+      for (var i = 0; i < 250; i++) {
+        swirlStars.push({
+          baseAngle: (i % 5) * (Math.PI * 2 / 5) + (Math.random() - 0.5) * 0.65,
+          distFactor: 0.04 + Math.pow(Math.random(), 0.74) * 0.96,
+          spinSpeed: 2.3 + Math.random() * 2.8,
+          size: 5 + Math.random() * 16,
+          spikes: (i % 3 === 0) ? 4 : 5,
+          color: cols[i % cols.length],
+          delay: Math.random() * 0.24
+        });
+      }
+    }
+
+    function loopSwirl(now) {
+      if (swMode === "off" || !swCtx) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var cx = w / 2, cy = h / 2;
+      swCtx.clearRect(0, 0, w, h);
+
+      if (swMode === "idle") {
+        for (var i = 0; i < idleStars.length; i++) {
+          var s = idleStars[i];
+          s.phase += s.speed;
+          var alpha = 0.2 + 0.58 * (0.5 + 0.5 * Math.sin(s.phase));
+          swCtx.save();
+          swCtx.globalAlpha = alpha;
+          swCtx.fillStyle = s.color;
+          drawStarShape(swCtx, s.x, s.y, 4, s.size, s.size * 0.3, s.phase * 0.35);
+          swCtx.restore();
+        }
+        swRAF = requestAnimationFrame(loopSwirl);
+        return;
+      }
+
+      var elapsed = (now - swStartTime) / 1000;
+      var totalDur = 3.0;
+      var p = Math.min(1, elapsed / totalDur);
+      var maxR = Math.hypot(w, h) * 0.74;
+
+      var ribbonCols = ["rgba(254,240,138,0.46)","rgba(244,114,182,0.42)","rgba(192,132,252,0.42)","rgba(56,189,248,0.44)","rgba(255,255,255,0.5)"];
+      var expand = Math.min(1, p * 1.25);
+      for (var rIdx = 0; rIdx < 5; rIdx++) {
+        swCtx.save();
+        swCtx.beginPath();
+        var startA = rIdx * (Math.PI * 2 / 5) + elapsed * 3.8;
+        for (var step = 0; step <= 44; step++) {
+          var t = step / 44;
+          var rad = t * maxR * expand;
+          var ang = startA + t * 5.2;
+          var rx = cx + Math.cos(ang) * rad;
+          var ry = cy + Math.sin(ang) * rad;
+          if (step === 0) swCtx.moveTo(rx, ry);
+          else swCtx.lineTo(rx, ry);
+        }
+        swCtx.strokeStyle = ribbonCols[rIdx];
+        swCtx.lineWidth = 4 + 8 * Math.sin(p * Math.PI);
+        swCtx.lineCap = "round";
+        swCtx.stroke();
+        swCtx.restore();
+      }
+
+      for (var j = 0; j < swirlStars.length; j++) {
+        var st = swirlStars[j];
+        var localP = Math.max(0, Math.min(1, (p - st.delay * 0.5) / (1 - st.delay * 0.5)));
+        if (localP <= 0) continue;
+        var eased = 1 - Math.pow(1 - localP, 2.2);
+        var radius = maxR * st.distFactor * eased;
+        var angle = st.baseAngle + elapsed * st.spinSpeed + eased * 4.6;
+        var x = cx + Math.cos(angle) * radius;
+        var y = cy + Math.sin(angle) * radius;
+        var tailAngle = angle - 0.16;
+        var tx = cx + Math.cos(tailAngle) * Math.max(0, radius - 18);
+        var ty = cy + Math.sin(tailAngle) * Math.max(0, radius - 18);
+        var sc = 0.55 + 1.05 * Math.sin(localP * Math.PI) + 0.35 * eased;
+        var alphaS = Math.min(1, localP * 3) * (p > 0.88 ? (1 - (p - 0.88) / 0.12) : 1);
+
+        swCtx.save();
+        swCtx.globalAlpha = alphaS * 0.65;
+        swCtx.strokeStyle = st.color;
+        swCtx.lineWidth = Math.max(1.5, st.size * 0.22 * sc);
+        swCtx.lineCap = "round";
+        swCtx.beginPath();
+        swCtx.moveTo(tx, ty);
+        swCtx.lineTo(x, y);
+        swCtx.stroke();
+
+        swCtx.globalAlpha = alphaS;
+        swCtx.fillStyle = st.color;
+        swCtx.shadowColor = st.color;
+        swCtx.shadowBlur = 12;
+        drawStarShape(swCtx, x, y, st.spikes, st.size * sc, st.size * 0.42 * sc, angle * 1.8);
+        swCtx.restore();
+      }
+
+      if (elapsed >= 2.45) {
+        var fp = (elapsed - 2.45) / 0.55;
+        if (!swSwitched && fp >= 0.48) {
+          swSwitched = true;
+          showScreen("screen-hub", true);
+        }
+        var flashAlpha = fp < 0.5 ? (fp / 0.5) * 0.92 : ((1 - fp) / 0.5) * 0.92;
+        var grad = swCtx.createRadialGradient(cx, cy, 10, cx, cy, maxR);
+        grad.addColorStop(0, "rgba(255,255,255," + flashAlpha.toFixed(3) + ")");
+        grad.addColorStop(0.55, "rgba(254,240,138," + (flashAlpha * 0.85).toFixed(3) + ")");
+        grad.addColorStop(1, "rgba(244,114,182," + (flashAlpha * 0.6).toFixed(3) + ")");
+        swCtx.fillStyle = grad;
+        swCtx.fillRect(0, 0, w, h);
+      }
+
+      if (elapsed < totalDur) {
+        swRAF = requestAnimationFrame(loopSwirl);
+      } else {
+        if (!swSwitched) { swSwitched = true; showScreen("screen-hub", true); }
+        stopSwirlCanvas();
+      }
+    }
+
+    function startIdleSwirl() {
+      if (!swCanvas || !swCtx) return;
+      resizeSwirlCanvas();
+      initIdleStars();
+      swMode = "idle";
+      if (swRAF) cancelAnimationFrame(swRAF);
+      swRAF = requestAnimationFrame(loopSwirl);
+    }
+    function stopSwirlCanvas() {
+      swMode = "off";
+      if (swRAF) { cancelAnimationFrame(swRAF); swRAF = null; }
+      if (swCtx) swCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+    function launchStartSwirl() {
+      if (swMode === "launch") return;
+      resizeSwirlCanvas();
+      initSwirlParticles();
+      swMode = "launch";
+      swSwitched = false;
+      swStartTime = performance.now();
+      playMagicHarp();
+      if (swRAF) cancelAnimationFrame(swRAF);
+      swRAF = requestAnimationFrame(loopSwirl);
+    }
+    window.addEventListener("resize", resizeSwirlCanvas);
+
+    /* ================= START IMAGE & LOCAL UPLOAD HELPER ================= */
+    function showStartImageClean() {
+      var img = document.getElementById("start-bg-img");
+      var fb = document.getElementById("start-bg-fallback");
+      var helper = document.getElementById("btn-load-start-img");
+      var fbBot = document.getElementById("start-fallback-bottom");
+      if (img) img.style.display = "block";
+      if (fb) fb.style.display = "none";
+      if (helper) helper.classList.remove("visible");
+      if (fbBot) fbBot.classList.remove("visible");
+    }
+    function showStartFallback() {
+      var img = document.getElementById("start-bg-img");
+      var fb = document.getElementById("start-bg-fallback");
+      var helper = document.getElementById("btn-load-start-img");
+      var fbBot = document.getElementById("start-fallback-bottom");
+      if (img) img.style.display = "none";
+      if (fb) fb.style.display = "block";
+      if (helper) helper.classList.add("visible");
+      if (fbBot) fbBot.classList.add("visible");
+    }
+    function initStartImage() {
+      var img = document.getElementById("start-bg-img");
+      var fileInput = document.getElementById("input-start-img");
+      if (!img) return;
+      img.addEventListener("load", function(){ if (img.naturalWidth > 0) showStartImageClean(); });
+      img.addEventListener("error", function(){
+        try {
+          var cached = window.sessionStorage ? window.sessionStorage.getItem(PREVIEW_IMG_KEY) : null;
+          if (cached && img.src !== cached) { img.src = cached; return; }
+        } catch (e) {}
+        showStartFallback();
+      });
+      if (img.complete) {
+        if (img.naturalWidth > 0) showStartImageClean();
+        else showStartFallback();
+      }
+      if (fileInput) {
+        fileInput.addEventListener("change", function(ev){
+          var f = ev.target.files && ev.target.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function(e) {
+            var dataUrl = e.target.result;
+            img.src = dataUrl;
+            showStartImageClean();
+            try {
+              if (window.sessionStorage && dataUrl.length < 3500000) {
+                window.sessionStorage.setItem(PREVIEW_IMG_KEY, dataUrl);
+              }
+            } catch (err) {}
+            showToast("Startbild geladen! Tippe irgendwo zum Starten.");
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+    }
+
+    /* ================= SHARED UI HELPERS ================= */
+    function buildDeviceSwitchHtml() {
+      var isH = state.deviceMode !== "tablet";
+      var phoneSvg = '<svg width="12" height="22" viewBox="0 0 12 22" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.2" y="1.2" width="9.6" height="19.6" rx="2.4"/><line x1="4.2" y1="18" x2="7.8" y2="18" stroke-linecap="round"/></svg>';
+      var tabSvg   = '<svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.2" y="1.2" width="23.6" height="15.6" rx="2.6"/><circle cx="21.4" cy="9" r="0.9" fill="currentColor" stroke="none"/></svg>';
+      return '<div class="mode-switch-pill" role="group" aria-label="Geräte-Ansicht">' +
+        '<button type="button" class="mode-switch-btn ' + (isH ? "active" : "") + '" data-action="set-device" data-device="handy">' + phoneSvg + '<span>Handy</span></button>' +
+        '<button type="button" class="mode-switch-btn ' + (!isH ? "active" : "") + '" data-action="set-device" data-device="tablet">' + tabSvg + '<span>Tablet</span></button>' +
+        '</div>';
+    }
+
+    function applyDeviceMode() {
+      document.body.classList.toggle("mode-tablet", state.deviceMode === "tablet");
+      document.body.classList.toggle("mode-handy", state.deviceMode !== "tablet");
+      var hs = document.getElementById("hub-device-slot");
+      if (hs) hs.innerHTML = buildDeviceSwitchHtml();
+      updateCounters();
+    }
+
+    function setDeviceMode(mode) {
+      if (mode !== "handy" && mode !== "tablet") return;
+      playClick();
+      state.deviceMode = mode;
+      applyDeviceMode();
+      saveState(mode === "tablet" ? "Tablet-Ansicht aktiviert!" : "Handy-Ansicht aktiviert!");
+      if (document.getElementById("screen-settings").classList.contains("active")) renderSettings();
+      if (document.getElementById("screen-stickers").classList.contains("active")) renderStickerScreen();
+    }
+
+    function renderRainbowTitle(id, text) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = text.split("").map(function(ch, i){
+        return '<span style="color:' + RAINBOW_COLS[i % RAINBOW_COLS.length] + ';transform:rotate(' + ((i % 2 === 0 ? -3 : 3)) + 'deg);">' + ch + '</span>';
+      }).join("");
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+    }
+
+    function closeModal(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function showSadSmiley(text, options) {
+      var ov = document.getElementById("sad-smiley-overlay");
+      var tx = document.getElementById("sad-smiley-text");
+      if (!ov || !tx) return;
+      var opts = options || {};
+      tx.textContent = text || "Fast! Probier es nochmal!";
+      ov.classList.toggle("compact", !!opts.compact);
+      ov.classList.remove("show");
+      void ov.offsetWidth;
+      ov.classList.add("show");
+      clearTimeout(sadSmileyTimer);
+      sadSmileyTimer = setTimeout(hideSadSmiley, opts.duration || (opts.compact ? 950 : 1200));
+    }
+    function hideSadSmiley() {
+      clearTimeout(sadSmileyTimer);
+      var ov = document.getElementById("sad-smiley-overlay");
+      if (ov) ov.classList.remove("show");
+    }
+
+    function spawnConfetti(n) {
+      var colors = ["#f472b6","#facc15","#4ade80","#38bdf8","#a78bfa","#fb923c"];
+      for (var i = 0; i < (n || 30); i++) {
+        var d = document.createElement("div");
+        d.className = "confetti-p";
+        d.style.left = (Math.random() * 98) + "vw";
+        d.style.background = colors[i % colors.length];
+        d.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+        document.body.appendChild(d);
+        setTimeout(function(el){ el.remove(); }, 3200, d);
+      }
+    }
+
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function nextFromDeck(key, items) {
+      if (!items.length) return { item: null, idx: 0, total: 0 };
+      if (!decks[key] || decks[key].len !== items.length || decks[key].pos >= decks[key].order.length) {
+        decks[key] = { order: shuffle(items.map(function(_, i){ return i; })), pos: 0, len: items.length };
+      }
+      var d = decks[key], item = items[d.order[d.pos]];
+      d.pos++;
+      return { item: item, idx: d.pos, total: d.order.length };
+    }
+
+    function setProgress(t) {
+      var el = document.getElementById("play-progress");
+      if (el) el.textContent = t;
+    }
+
+    function showScreen(id, keepSwirl) {
+      clearInterval(memPreviewTimer);
+      document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("active"); });
+      var t = document.getElementById(id);
+      if (t) t.classList.add("active");
+      if (id === "screen-start") startIdleSwirl();
+      else if (!keepSwirl) stopSwirlCanvas();
+      window.scrollTo(0, 0);
+      updateCounters();
+    }
+
+    function getActiveAlbum() { return state.albums[state.activeAlbumIdx] || state.albums[0]; }
+
+    function updateCounters() {
+      var lbl = state.sound ? "Ton an" : "Ton aus";
+      ["btn-sound-start","btn-sound-hub","btn-sound-set","btn-sound-st"].forEach(function(id){
+        var el = document.getElementById(id);
+        if (el) el.textContent = lbl;
+      });
+      var bp = document.getElementById("btn-sound-play");
+      if (bp) bp.textContent = state.sound ? "Ton" : "Stumm";
+
+      var cnt = getActiveAlbum().unlocked.length;
+      var hb = document.getElementById("hub-sticker-badge");
+      if (hb) hb.textContent = cnt + " / 48";
+      var sc = document.getElementById("set-sticker-cnt");
+      if (sc) sc.textContent = String(cnt);
+      var ps = document.getElementById("play-stars");
+      if (ps) ps.textContent = String(state.stars);
+      syncFullscreenButtons();
+    }
+
+    function isInFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+    }
+    function syncFullscreenButtons() {
+      var active = isInFullscreen();
+      document.querySelectorAll("[data-fs-btn='1']").forEach(function(btn){
+        btn.classList.toggle("is-fs", active);
+        btn.textContent = active ? "🗗 Beenden" : "⛶ Vollbild";
+      });
+    }
+    function toggleFullscreen() {
+      playClick();
+      try {
+        if (!isInFullscreen()) {
+          var el = document.documentElement;
+          var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (!req) { showToast("Vollbild nicht unterstützt – Tipp: Zum Startbildschirm hinzufügen!"); return; }
+          var p = req.call(el);
+          if (p && typeof p.catch === "function") p.catch(function(){ showToast("Vollbild vom Browser blockiert."); });
+        } else {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (ex) ex.call(document);
+        }
+      } catch (e) { showToast("Vollbild vom Browser blockiert."); }
+    }
+    document.addEventListener("fullscreenchange", syncFullscreenButtons);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenButtons);
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      saveState(state.sound ? "Ton an" : "Ton aus");
+      if (state.sound) playClick();
+    }
+
+    /* ================= STICKER UNLOCK (EVERY 3 STARS) ================= */
+    function awardStars(n) {
+      var alb = getActiveAlbum();
+      var prev = state.stars;
+      state.stars += (n || 1);
+      var earnedNew = null, becameFull = false;
+      if (alb.unlocked.length < 48 && Math.floor(state.stars / 3) > Math.floor(prev / 3)) {
+        var avail = [];
+        for (var i = 0; i < 48; i++) if (alb.unlocked.indexOf(i) === -1) avail.push(i);
+        if (avail.length) {
+          var pick = avail[Math.floor(Math.random() * avail.length)];
+          alb.unlocked.push(pick);
+          earnedNew = pick;
+          if (alb.unlocked.length >= 48) becameFull = true;
+        }
+      }
+      saveState();
+      if (becameFull) {
+        setTimeout(function(){
+          playWin(); spawnConfetti(56);
+          document.getElementById("full-album-text").textContent = "Juhu! Dein Sticker-Heft Nr. " + (state.activeAlbumIdx + 1) + " ist komplett voll!";
+          document.getElementById("modal-album-full").classList.add("open");
+        }, 420);
+      } else if (earnedNew !== null) {
+        setTimeout(function(){
+          playStickerFanfare(); spawnConfetti(40);
+          var meta = getAlbumMeta(alb.id);
+          document.getElementById("new-sticker-emoji").textContent = meta.items[earnedNew][0];
+          document.getElementById("new-sticker-name").textContent = meta.items[earnedNew][1];
+          document.getElementById("modal-new-sticker").classList.add("open");
+        }, 380);
+      }
+    }
+
+    function openStickerScreen() {
+      playClick();
+      viewAlbumIdx = state.activeAlbumIdx;
+      renderStickerScreen();
+      showScreen("screen-stickers");
+    }
+
+    function renderStickerScreen() {
+      var alb = state.albums[viewAlbumIdx] || getActiveAlbum();
+      var meta = getAlbumMeta(alb.id);
+      var cnt = alb.unlocked.length;
+      document.getElementById("album-tabs").innerHTML = state.albums.map(function(a, idx){
+        var full = a.unlocked.length >= 48;
+        return '<button type="button" class="chip sel-blue ' + (idx === viewAlbumIdx ? "selected" : "") + '" data-action="view-album" data-idx="' + idx + '">Heft ' + (idx + 1) + ' ' + (full ? "🏆" : "(" + a.unlocked.length + "/48)") + '</button>';
+      }).join("");
+      document.getElementById("st-album-title").textContent = meta.name;
+      document.getElementById("st-count-pill").textContent = cnt + " / 48 Sticker";
+      document.getElementById("st-next-pill").textContent = cnt >= 48 ? "Heft ist voll!" : ("Noch " + (3 - (state.stars % 3)) + " ★ bis zum nächsten Sticker!");
+      document.getElementById("st-prog-fill").style.width = ((cnt / 48) * 100).toFixed(1) + "%";
+      document.getElementById("sticker-grid").innerHTML = meta.items.map(function(it, i){
+        var ok = alb.unlocked.indexOf(i) !== -1;
+        return '<div class="sticker-slot ' + (ok ? "unlocked" : "") + '"><span class="s-ico">' + (ok ? it[0] : "❔") + '</span><span>' + (ok ? it[1] : "#" + (i + 1)) + '</span></div>';
+      }).join("");
+    }
+
+    function createNewAlbum() {
+      playStickerFanfare(); spawnConfetti(32);
+      state.albums.push({ id: state.albums.length, unlocked: [] });
+      state.activeAlbumIdx = state.albums.length - 1;
+      viewAlbumIdx = state.activeAlbumIdx;
+      saveState("Neues Sticker-Heft gestartet!");
+      renderStickerScreen();
+      showScreen("screen-stickers");
+    }
+
+    /* ================= GAME 1 DATA: 125+ WORDS + 25 SENTENCES ================= */
+    var READ_WORDS = [
+      ["Ball","⚽","leicht"],["Hut","👒","leicht"],["Eis","🍦","leicht"],["Tor","🥅","leicht"],["Rad","🚲","leicht"],
+      ["O·ma","👵","leicht"],["O·pa","👴","leicht"],["Ma·ma","👩","leicht"],["Pa·pa","👨","leicht"],["So·fa","🛋️","leicht"],
+      ["Na·se","👃","leicht"],["Ro·se","🌹","leicht"],["Ho·se","👖","leicht"],["Po·ny","🐴","leicht"],["To·ma·te","🍅","leicht"],
+      ["Ba·na·ne","🍌","leicht"],["So·ne","☀️","leicht"],["O·fen","🔥","leicht"],["I·gel","🦔","leicht"],["E·sel","🫏","leicht"],
+      ["La·ma","🦙","leicht"],["Ha·se","🐰","leicht"],["Ra·be","🐦‍⬛","leicht"],["Li·mo","🥤","leicht"],["Ta·sse","☕","leicht"],
+      ["Hund","🐶","tiere"],["Kat·ze","🐱","tiere"],["Pferd","🐎","tiere"],["Maus","🐭","tiere"],["Schaf","🐑","tiere"],
+      ["Fisch","🐟","tiere"],["Bär","🐻","tiere"],["Frosch","🐸","tiere"],["Fuchs","🦊","tiere"],["Wolf","🐺","tiere"],
+      ["Wal","🐳","tiere"],["Kuh","🐄","tiere"],["Hahn","🐓","tiere"],["Reh","🦌","tiere"],["En·te","🦆","tiere"],
+      ["Lö·we","🦁","tiere"],["Ti·ger","🐯","tiere"],["Af·fe","🐵","tiere"],["Vo·gel","🐦","tiere"],["Bie·ne","🐝","tiere"],
+      ["Eu·le","🦉","tiere"],["Pan·da","🐼","tiere"],["Spin·ne","🕷️","tiere"],["Schne·cke","🐌","tiere"],["Schwan","🦢","tiere"],
+      ["Schwein","🐷","tiere"],["Flie·ge","🪰","tiere"],["Kä·fer","🐞","tiere"],["Quak·frosch","🐸","tiere"],["Pfau","🦚","tiere"],
+      ["Qual·le","🪼","tiere"],["Zie·ge","🐐","tiere"],["Ze·bra","🦓","tiere"],["Küp·ken","🐥","tiere"],["Krä·he","🐦‍⬛","tiere"],
+      ["Baum","🌳","natur"],["Bäu·me","🌳","natur"],["Stern","⭐","natur"],["Son·ne","☀️","natur"],["Mond","🌙","natur"],
+      ["Wol·ke","☁️","natur"],["Re·gen","🌧️","natur"],["Schnee","❄️","natur"],["Wind","💨","natur"],["Berg","⛰️","natur"],
+      ["Wald","🌲","natur"],["See","🏞️","natur"],["Stein","🪨","natur"],["Blatt","🍃","natur"],["Blu·me","🌸","natur"],
+      ["Tul·pe","🌷","natur"],["Wie·se","🌿","natur"],["Ap·fel","🍎","natur"],["Bir·ne","🍐","natur"],["Kir·sche","🍒","natur"],
+      ["Pflau·me","🫐","natur"],["Pilz","🍄","natur"],["Feu·er","🔥","natur"],["Was·ser","💧","natur"],["Strand","🏖️","natur"],
+      ["In·sel","🏝️","natur"],["Strauch","🌿","natur"],["Blitz","⚡","natur"],["Nacht","🌃","natur"],["Licht","💡","natur"],
+      ["Brot","🍞","alltag"],["Milch","🥛","alltag"],["Saft","🧃","alltag"],["Buch","📖","alltag"],["Bü·cher","📚","alltag"],
+      ["Stift","✏️","alltag"],["Schuh","👟","alltag"],["Kleid","👗","alltag"],["Bett","🛏️","alltag"],["Tisch","🪑","alltag"],
+      ["Stuhl","🪑","alltag"],["Uhr","🕒","alltag"],["Tür","🚪","alltag"],["Haus","🏠","alltag"],["Häu·ser","🏘️","alltag"],
+      ["Schu·le","🏫","alltag"],["Ta·sche","👜","alltag"],["Müt·ze","🧢","alltag"],["Lam·pe","💡","alltag"],["Au·to","🚗","alltag"],
+      ["Pup·pe","🪆","alltag"],["Ted·dy","🧸","alltag"],["Kro·ne","👑","alltag"],["Ku·chen","🍰","alltag"],["Zu·cker","🍬","alltag"],
+      ["Quark","🥣","alltag"],["Pfan·ne","🍳","alltag"],["Ring","💍","alltag"],["Bank","🏦","alltag"],["Schrank","🚪","alltag"],
+      ["Spie·gel","🪞","alltag"],["Schatz","💎","alltag"],["Klo·tz","🧱","alltag"],["Stra·ße","🛣️","alltag"],["Fuß","🦶","alltag"],
+      ["Glock·e","🔔","alltag"],["Drach·e","🐉","alltag"],["Ein·horn","🦄","tiere"],["Xylo·fon","🎼","alltag"],["Yacht","⛵","alltag"]
+    ].map(function(x){
+      var syl = x[0].replace(/So·ne/,"Son·ne").replace(/Küp·ken/,"Kü·ken");
+      return { syl: syl, text: syl.replace(/·/g,""), emoji: x[1], cat: x[2], isSent: false };
+    });
+
+    var READ_SENTENCES = [
+      ["Li·sa malt ei·ne Ro·se.","🌹"],["Mi·la mag ihr Po·ny.","🐴"],["Der Hund läuft sehr schnell.","🐶"],
+      ["Die Son·ne scheint hell.","☀️"],["O·ma kocht gu·te Sup·pe.","🍲"],["Das Kleid ist sehr schön.","👗"],
+      ["Die Kat·ze schläft im Bett.","🐱"],["Ein Vo·gel singt ein Lied.","🐦"],["Der Ball rollt ins Tor.","⚽"],
+      ["Das Ein·horn fliegt hoch.","🦄"],["Pa·pa liest ein Buch vor.","📖"],["Der Ha·se hüpft im Gras.","🐰"],
+      ["Wir ge·hen in die Schu·le.","🏫"],["Im Wald ste·hen Bäu·me.","🌳"],["Die Eu·le fliegt bei Nacht.","🦉"],
+      ["Ich es·se sü·ßen Ku·chen.","🍰"],["Der Frosch sitzt am See.","🐸"],["Die Spin·ne webt ein Netz.","🕷️"],
+      ["Der Stuhl steht am Tisch.","🪑"],["Am Him·mel leuch·tet ein Stern.","⭐"],["Der Fisch schwimmt im Was·ser.","🐟"],
+      ["Auf der Wie·se blü·hen Blu·men.","🌸"],["Das Pferd frisst ei·nen Ap·fel.","🐎"],["Die Glo·cke läu·tet laut.","🔔"],
+      ["Der Schnee ist kalt und weiß.","❄️"]
+    ].map(function(x){ return { syl: x[0], text: x[0].replace(/·/g,""), emoji: x[1], cat: "sent", isSent: true }; });
+
+    /* ================= GAME 2 DATA: 80+ GERMAN NOUNS ================= */
+    var ARTICLES_DATA = [
+      "der|Hund|🐶|tiere","die|Kat·ze|🐱|tiere","das|Pferd|🐎|tiere","der|Ha·se|🐰|tiere","die|Maus|🐭|tiere","das|Schaf|🐑|tiere",
+      "der|Fisch|🐟|tiere","die|En·te|🦆|tiere","das|Po·ny|🐴|tiere","der|Bär|🐻|tiere","die|Bie·ne|🐝|tiere","das|Reh|🦌|tiere",
+      "der|Lö·we|🦁|tiere","die|Eu·le|🦉|tiere","das|La·ma|🦙|tiere","der|Fuchs|🦊|tiere","die|Kuh|🐄|tiere","das|Schwein|🐷|tiere",
+      "der|Vo·gel|🐦|tiere","der|Frosch|🐸|tiere","die|Spin·ne|🕷️|tiere","das|Ein·horn|🦄|tiere","der|I·gel|🦔|tiere","die|Schne·cke|🐌|tiere",
+      "der|Ap·fel|🍎|essen","die|Bir·ne|🍐|essen","das|Eis|🍦|essen","der|Kä·se|🧀|essen","die|Milch|🥛|essen","das|Brot|🍞|essen",
+      "der|Saft|🧃|essen","die|Sup·pe|🍲|essen","das|Ei|🥚|essen","der|Ku·chen|🍰|essen","die|Kir·sche|🍒|essen","die|Ba·na·ne|🍌|essen",
+      "die|To·ma·te|🍅|essen","der|Zu·cker|🍬|essen","die|Pflau·me|🫐|essen","das|Was·ser|💧|essen","der|Quark|🥣|essen","die|Erd·bee·re|🍓|essen",
+      "die|Son·ne|☀️|natur","das|Blatt|🍃|natur","der|Baum|🌳|natur","die|Blu·me|🌸|natur","das|Gras|🌱|natur","der|Mond|🌙|natur",
+      "die|Wol·ke|☁️|natur","der|Stern|⭐|natur","die|Ro·se|🌹|natur","das|Feu·er|🔥|natur","der|Wald|🌲|natur","der|Berg|⛰️|natur",
+      "der|Stein|🪨|natur","der|Re·gen|🌧️|natur","der|Schnee|❄️|natur","die|Wie·se|🌿|natur","der|Pilz|🍄|natur","die|In·sel|🏝️|natur",
+      "das|Haus|🏠|alltag","der|Ball|⚽|alltag","die|Pup·pe|🪆|alltag","das|Buch|📖|alltag","der|Stift|✏️|alltag","die|Uhr|🕒|alltag",
+      "das|Bett|🛏️|alltag","der|Tisch|🪑|alltag","die|Lam·pe|💡|alltag","das|Au·to|🚗|alltag","der|Zug|🚂|alltag","die|Tür|🚪|alltag",
+      "das|Kleid|👗|alltag","der|Hut|👒|alltag","die|Ho·se|👖|alltag","das|So·fa|🛋️|alltag","der|Schuh|👟|alltag","die|Müt·ze|🧢|alltag",
+      "die|Kro·ne|👑|alltag","das|Schloss|🏰|alltag","der|Schatz|💎|alltag","der|Stuhl|🪑|alltag","die|Schu·le|🏫|alltag","der|Ring|💍|alltag"
+    ].map(function(s){
+      var p = s.split("|");
+      return { art: p[0], syl: p[1], word: p[1].replace(/·/g,""), emoji: p[2], theme: p[3] };
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    function formatSyllables(sylText, plainText, useSyl) {
+      if (!useSyl) return escapeHtml(plainText);
+      return sylText.split(" ").map(function(w){
+        if (w.indexOf("·") === -1) return '<span class="syl-a">' + escapeHtml(w) + '</span>';
+        return w.split("·").map(function(sy, idx){
+          return '<span class="' + (idx % 2 === 0 ? "syl-a" : "syl-b") + '">' + escapeHtml(sy) + '</span>';
+        }).join("");
+      }).join(" ");
+    }
+
+    function getFilteredReadPool() {
+      var cat = state.read.cat;
+      var base = cat === "sent" ? READ_SENTENCES : (cat === "all" ? READ_WORDS.concat(READ_SENTENCES) : READ_WORDS.filter(function(w){ return w.cat === cat; }));
+      var selL = state.read.letters || [];
+      var selD = state.read.digraphs || [];
+      var totalFilters = selL.length + selD.length;
+      if (totalFilters === 0 || (selL.length === SINGLE_LETTERS.length && selD.length === DIGRAPHS.length)) {
+        return { items: base, fallback: false };
+      }
+      var matched = base.filter(function(item){
+        var low = item.text.toLowerCase();
+        for (var i = 0; i < selD.length; i++) {
+          if (low.indexOf(selD[i]) !== -1) return true;
+        }
+        for (var j = 0; j < selL.length; j++) {
+          if (low.indexOf(selL[j].toLowerCase()) !== -1) return true;
+        }
+        return false;
+      });
+      if (!matched.length) return { items: base, fallback: true };
+      return { items: matched, fallback: false };
+    }
+
+    /* ================= SETTINGS SCREENS ================= */
+    function openSettings(game) {
+      playClick();
+      activeGame = game;
+      moreOpen = false;
+      renderSettings();
+      showScreen("screen-settings");
+    }
+
+    function chipBtn(g, k, v, label, cls) {
+      var sel = state[g][k] === v ? "selected" : "";
+      var t = typeof v;
+      return '<button type="button" class="chip ' + (cls || "") + ' ' + sel + '" data-action="set-opt" data-g="' + g + '" data-k="' + k + '" data-v="' + String(v) + '" data-t="' + t + '">' + label + '</button>';
+    }
+
+    function accBlock(id, colorCls, title, bodyHtml) {
+      return '<div class="acc-item' + (openAccs[id] ? " open" : "") + '">' +
+        '<button type="button" class="acc-head ' + colorCls + '" data-action="toggle-acc" data-acc="' + id + '">' +
+        '<span>' + title + '</span><span>' + (openAccs[id] ? "▲" : "▼") + '</span></button>' +
+        '<div class="acc-content">' + bodyHtml + '</div></div>';
+    }
+
+    function buildSaveAcc() {
+      return accBlock("save", "acc-c5", "⚙️ Ansicht &amp; Spielstand",
+        '<span class="opt-label">Geräte-Ansicht:</span><div class="chip-row" style="margin-bottom:12px;">' + buildDeviceSwitchHtml() + '</div>' +
+        '<div class="chip-row">' +
+        '<button type="button" class="btn-3d btn-green btn-sm" data-action="save-now">💾 Speichern</button>' +
+        '<button type="button" class="btn-3d btn-blue btn-sm" data-action="shuffle-decks">🔀 Neu mischen</button>' +
+        '<button type="button" class="btn-3d btn-red btn-sm" data-action="confirm-reset-all">🗑️ Zurücksetzen</button></div>');
+    }
+
+    function renderSettings() {
+      var c = document.getElementById("settings-container"), panels = "", sub = "", title = "";
+
+      if (activeGame === "read") {
+        title = "Lesen &amp; Rätseln";
+        var fInfo = getFilteredReadPool();
+        var matchText = fInfo.fallback ? "0 direkte Treffer (zeigt alle)" : (fInfo.items.length + " passende Wörter/Sätze");
+
+        panels =
+          '<div class="set-panel pat-mint"><span class="opt-label">Spielart:</span><div class="chip-row">' +
+          chipBtn("read","mode","free","📖 Freies Lesen","sel-green") +
+          chipBtn("read","mode","quiz","🖼️ Bild-Rätsel","sel-green") +
+          chipBtn("read","mode","mix","🎲 Gemischt","sel-green") +
+          '</div></div>' +
+          '<div class="set-panel pat-sky"><span class="opt-label">Wörter &amp; Sätze:</span><div class="chip-row">' +
+          chipBtn("read","cat","all","Alle gemischt","sel-blue") +
+          chipBtn("read","cat","leicht","Leichte Wörter","sel-blue") +
+          chipBtn("read","cat","tiere","Tiere","sel-blue") +
+          chipBtn("read","cat","natur","Natur","sel-blue") +
+          chipBtn("read","cat","alltag","Alltag","sel-blue") +
+          chipBtn("read","cat","sent","Kurze Sätze","sel-blue") +
+          '</div></div>';
+
+        var letterPills = SINGLE_LETTERS.map(function(ch){
+          var sel = state.read.letters.indexOf(ch) !== -1 ? "selected" : "";
+          return '<button type="button" class="chip sel-blue pill-mini ' + sel + '" data-action="toggle-read-filter" data-kind="letters" data-val="' + ch + '">' + ch + '</button>';
+        }).join("");
+
+        var digraphPills = DIGRAPHS.map(function(dg){
+          var sel = state.read.digraphs.indexOf(dg) !== -1 ? "selected" : "";
+          return '<button type="button" class="chip pill-mini ' + sel + '" data-action="toggle-read-filter" data-kind="digraphs" data-val="' + dg + '">' + dg + '</button>';
+        }).join("");
+
+        sub =
+          accBlock("readFilter", "acc-c1", "🔤 Buchstaben &amp; Laute filtern",
+            '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">' +
+            '<div class="chip-row">' +
+            '<button type="button" class="btn-3d btn-green btn-sm" data-action="read-filter-all">Alle an</button>' +
+            '<button type="button" class="btn-3d btn-red btn-sm" data-action="read-filter-none">Alle aus</button>' +
+            '</div><span class="gold-pill" style="cursor:default;">' + matchText + '</span></div>' +
+            '<span class="opt-label">Einzelbuchstaben (A–Z, Ä, Ö, Ü, ß):</span>' +
+            '<div class="letter-grid">' + letterPills + '</div>' +
+            '<span class="opt-label">Lautgruppen &amp; Verbindungen:</span>' +
+            '<div class="digraph-grid">' + digraphPills + '</div>') +
+          accBlock("readAids", "acc-c4", "✨ Lesehilfen",
+            '<div class="chip-row">' +
+            chipBtn("read","syllable",true,"Silbenschrift Blau/Rot an","sel-purple") +
+            chipBtn("read","syllable",false,"Einfarbig","sel-purple") +
+            chipBtn("read","schoolFont",true,"Schulschrift","sel-green") +
+            chipBtn("read","schoolFont",false,"Druckschrift","sel-green") +
+            '</div>') +
+          buildSaveAcc();
+
+      } else if (activeGame === "article") {
+        title = "Der, Die, Das?";
+        panels =
+          '<div class="set-panel pat-pink"><span class="opt-label">Themen-Auswahl:</span><div class="chip-row">' +
+          chipBtn("article","theme","all","Alle gemischt") +
+          chipBtn("article","theme","tiere","Tiere") +
+          chipBtn("article","theme","essen","Essen") +
+          chipBtn("article","theme","natur","Natur") +
+          chipBtn("article","theme","alltag","Alltag") +
+          '</div></div>';
+        sub = accBlock("artEx", "acc-c2", "✨ Lesehilfen",
+          '<div class="chip-row">' +
+          chipBtn("article","syllable",true,"Silbenschrift Blau/Rot an","sel-purple") +
+          chipBtn("article","syllable",false,"Einfarbig","sel-purple") +
+          chipBtn("article","showImg",true,"Bild zeigen an","sel-blue") +
+          chipBtn("article","showImg",false,"Bild aus","sel-blue") +
+          '</div>') + buildSaveAcc();
+
+      } else if (activeGame === "clock") {
+        title = "Uhr-Zauber";
+        panels =
+          '<div class="set-panel pat-lavender"><span class="opt-label">Spielart:</span><div class="chip-row">' +
+          chipBtn("clock","mode","read","👀 Uhr ablesen","sel-blue") +
+          chipBtn("clock","mode","set","✋ Uhr einstellen","sel-blue") +
+          chipBtn("clock","mode","story","📖 Uhr-Geschichten","sel-blue") +
+          chipBtn("clock","mode","mix","🎲 Gemischt","sel-blue") + '</div></div>' +
+          '<div class="set-panel pat-peach"><span class="opt-label">Schwierigkeitsgrad:</span><div class="chip-row">' +
+          chipBtn("clock","diff",1,"Volle Stunden") + chipBtn("clock","diff",2,"Halbe Stunden") +
+          chipBtn("clock","diff",3,"Viertelstunden") + '</div></div>';
+        sub = accBlock("clkEx", "acc-c2", "🕒 Uhr-Optionen",
+          '<span class="opt-label">Zeitformat:</span><div class="chip-row" style="margin-bottom:10px;">' +
+          chipBtn("clock","format24",false,"12h-Format","sel-blue") + chipBtn("clock","format24",true,"24h-Format","sel-blue") + '</div>' +
+          '<span class="opt-label">Minuten-Zahlen 5–60 am Rand:</span><div class="chip-row">' +
+          chipBtn("clock","minRing",true,"An","sel-green") + chipBtn("clock","minRing",false,"Aus","sel-green") + '</div>') +
+          buildSaveAcc();
+
+      } else if (activeGame === "calendar") {
+        title = "Wochen- &amp; Jahres-Reise";
+        panels =
+          '<div class="set-panel pat-mint"><span class="opt-label">Thema:</span><div class="chip-row">' +
+          chipBtn("calendar","topic","all","Alle gemischt","sel-green") +
+          chipBtn("calendar","topic","day","Wochentage","sel-green") +
+          chipBtn("calendar","topic","month","Monate","sel-green") +
+          chipBtn("calendar","topic","season","Jahreszeiten","sel-green") +
+          '</div></div>';
+        sub = accBlock("calEx", "acc-c3", "📅 Aufgabenarten",
+          '<div class="chip-row">' +
+          chipBtn("calendar","taskType","mix","Gemischt","sel-blue") +
+          chipBtn("calendar","taskType","beforeafter","Davor &amp; Danach","sel-blue") +
+          chipBtn("calendar","taskType","order","Reihenfolge &amp; Zählen","sel-blue") +
+          chipBtn("calendar","taskType","quiz","Quiz &amp; Zuordnen","sel-blue") +
+          '</div>') + buildSaveAcc();
+
+      } else if (activeGame === "math") {
+        title = "Rechen-Spaß";
+        panels =
+          '<div class="set-panel pat-mint"><span class="opt-label">Rechenart:</span><div class="chip-row">' +
+          chipBtn("math","op","plus","+ Plus","sel-blue") +
+          chipBtn("math","op","minus","− Minus","sel-blue") +
+          chipBtn("math","op","mix","🎲 Gemischt","sel-blue") + '</div></div>' +
+          '<div class="set-panel pat-peach"><span class="opt-label">Zahlenraum (gestaffelt bis 100):</span><div class="chip-row">' +
+          chipBtn("math","level",1,"Bis 10") +
+          chipBtn("math","level",2,"Bis 20 (ohne ZÜ)") +
+          chipBtn("math","level",3,"Bis 20 (mit ZÜ)") +
+          chipBtn("math","level",4,"Bis 30") +
+          chipBtn("math","level",5,"Bis 50") +
+          chipBtn("math","level",6,"Bis 100 (ohne ZÜ)") +
+          chipBtn("math","level",7,"Bis 100 (mit ZÜ)") +
+          '</div></div>';
+        sub = accBlock("mathEx", "acc-c4", "🧮 Rechenhilfen &amp; Antwort-Art",
+          '<span class="opt-label">Antwort-Art:</span><div class="chip-row" style="margin-bottom:10px;">' +
+          chipBtn("math","answerMode","choices","4 Auswahl-Buttons","sel-blue") +
+          chipBtn("math","answerMode","pad","🔢 Zahlen-Tastatur","sel-blue") + '</div>' +
+          '<span class="opt-label">Punkte-Hilfe (Zehner-/Zwanzigerfeld):</span><div class="chip-row" style="margin-bottom:10px;">' +
+          chipBtn("math","dots",true,"An","sel-green") + chipBtn("math","dots",false,"Aus","sel-green") + '</div>' +
+          '<span class="opt-label">Stellenwert-Farben (Zehner blau, Einer rot):</span><div class="chip-row">' +
+          chipBtn("math","placeColors",true,"An","sel-purple") + chipBtn("math","placeColors",false,"Aus","sel-purple") + '</div>') +
+          buildSaveAcc();
+
+      } else {
+        title = "Bilder-Memory";
+        panels =
+          '<div class="set-panel pat-sky"><span class="opt-label">Anzahl Paare:</span><div class="chip-row">' +
+          chipBtn("memory","pairs",10,"10 Paare (20 Karten)","sel-blue") +
+          chipBtn("memory","pairs",20,"20 Paare (40 Karten)","sel-blue") +
+          chipBtn("memory","pairs",30,"30 Paare (60 Karten)","sel-blue") + '</div></div>';
+        sub = accBlock("memEx", "acc-c1", "🃏 Memory-Optionen",
+          '<span class="opt-label">Motiv-Auswahl:</span><div class="chip-row" style="margin-bottom:10px;">' +
+          chipBtn("memory","theme","all","Alle gemischt","sel-blue") +
+          chipBtn("memory","theme","tiere","Tiere","sel-blue") +
+          chipBtn("memory","theme","natur","Natur &amp; Blumen","sel-blue") +
+          chipBtn("memory","theme","zauber","Zauber &amp; Märchen","sel-blue") +
+          chipBtn("memory","theme","alltag","Alltag &amp; Essen","sel-blue") + '</div>' +
+          '<span class="opt-label">Start-Vorschau:</span><div class="chip-row" style="margin-bottom:10px;">' +
+          chipBtn("memory","preview",0,"Aus","sel-green") +
+          chipBtn("memory","preview",3,"3 Sekunden","sel-green") +
+          chipBtn("memory","preview",5,"5 Sekunden","sel-green") + '</div>' +
+          '<span class="opt-label">Zug-Zähler:</span><div class="chip-row" style="margin-bottom:10px;">' +
+          chipBtn("memory","showMoves",true,"An","sel-blue") + chipBtn("memory","showMoves",false,"Aus","sel-blue") + '</div>' +
+          '<span class="opt-label">Kartenrücken-Farbe:</span><div class="chip-row">' +
+          chipBtn("memory","cardBack","lila","Lila-Glitzer","sel-purple") +
+          chipBtn("memory","cardBack","rosa","Rosa-Blüte","sel-purple") +
+          chipBtn("memory","cardBack","blau","Himmelblau-Stern","sel-purple") + '</div>') +
+          buildSaveAcc();
+      }
+
+      c.innerHTML =
+        '<h1 class="rainbow-title" style="cursor:default;font-size:clamp(2rem,8vw,3.2rem);color:#5b21b6;-webkit-text-stroke:3.5px #fff;paint-order:stroke fill;">' + title + '</h1>' +
+        panels +
+        '<button type="button" class="btn-3d btn-green btn-lg btn-block" data-action="start-game">▶ Los geht’s!</button>' +
+        '<div class="more-wrapper">' +
+        '<button type="button" class="btn-3d btn-orange more-toggle-btn" data-action="toggle-more">' +
+        '<span>⚙️ Weitere Einstellungen</span><span>' + (moreOpen ? "▲" : "▼") + '</span></button>' +
+        '<div class="more-body' + (moreOpen ? " open" : "") + '">' + sub + '</div></div>';
+    }
+
+    function startGame() {
+      playClick();
+      showScreen("screen-game");
+      nextRound();
+    }
+
+    function nextRound() {
+      if (activeGame === "read") renderReadRound();
+      else if (activeGame === "article") renderArticleRound();
+      else if (activeGame === "clock") renderClockRound();
+      else if (activeGame === "calendar") renderCalendarRound();
+      else if (activeGame === "math") renderMathRound();
+      else renderMemoryRound();
+    }
+
+    /* ================= GAME 1: LESEN & RÄTSELN ================= */
+    function renderReadRound() {
+      var stage = document.getElementById("play-stage");
+      var fInfo = getFilteredReadPool();
+      if (fInfo.fallback) showToast("Keine Treffer für diesen Filter – zeige alle Wörter!");
+      var deckKey = "read_" + state.read.cat + "_" + state.read.letters.join("") + "_" + state.read.digraphs.join("");
+      var pick = nextFromDeck(deckKey, fInfo.items);
+      curItem = pick.item;
+      setProgress("Aufgabe " + pick.idx + " / " + pick.total);
+
+      var mode = state.read.mode === "mix" ? (Math.random() < 0.5 ? "free" : "quiz") : state.read.mode;
+      if (curItem.isSent) mode = "free";
+      var fontCls = state.read.schoolFont ? "schulschrift" : "";
+
+      if (mode === "quiz") {
+        var opts = [curItem];
+        var distractPool = READ_WORDS.filter(function(w){ return w.text !== curItem.text; });
+        while (opts.length < 4 && distractPool.length) {
+          var cand = distractPool[Math.floor(Math.random() * distractPool.length)];
+          if (opts.indexOf(cand) === -1) opts.push(cand);
+        }
+        stage.innerHTML =
+          '<div class="big-emoji">' + curItem.emoji + '</div>' +
+          '<div id="fb" class="feedback">Welches Wort passt zum Bild?</div>' +
+          '<div class="ans-grid">' + shuffle(opts).map(function(o, i){
+            return '<button type="button" class="ans-btn ans-c' + i + ' ' + fontCls + '" data-action="check-ans" data-ok="' + (o.text === curItem.text ? "1" : "0") + '">' +
+              formatSyllables(o.syl, o.text, state.read.syllable) + '</button>';
+          }).join("") + '</div>';
+      } else {
+        var sizeCls = curItem.isSent ? "size-sent" : "size-word";
+        stage.innerHTML =
+          '<button type="button" class="btn-3d btn-blue" data-action="read-toggle-img">🖼️ Bild zeigen</button>' +
+          '<div id="read-img" class="big-emoji" style="display:none;">' + curItem.emoji + '</div>' +
+          '<div class="ribbon-banner"><div class="read-text ' + sizeCls + ' ' + fontCls + '">' +
+          formatSyllables(curItem.syl, curItem.text, state.read.syllable) + '</div></div>' +
+          '<div class="ans-grid">' +
+          '<button type="button" class="btn-3d btn-orange btn-lg" data-action="read-retry">↺ Nochmal üben</button>' +
+          '<button type="button" class="btn-3d btn-green btn-lg" data-action="read-ok">⭐ Richtig gelesen!</button>' +
+          '</div>';
+      }
+    }
+
+    /* ================= GAME 2: DER, DIE, DAS? ================= */
+    function renderArticleRound() {
+      var stage = document.getElementById("play-stage");
+      var th = state.article.theme;
+      var pool = th === "all" ? ARTICLES_DATA : ARTICLES_DATA.filter(function(n){ return n.theme === th; });
+      var pick = nextFromDeck("art_" + th, pool);
+      curItem = pick.item;
+      setProgress("Aufgabe " + pick.idx + " / " + pick.total);
+      stage.innerHTML =
+        '<div id="art-img" class="big-emoji" style="display:' + (state.article.showImg ? "block" : "none") + ';">' + curItem.emoji + '</div>' +
+        '<div class="ribbon-banner"><div class="read-text size-word ' + (state.read.schoolFont ? "schulschrift" : "") + '">' +
+        '<span id="art-blank" style="color:#db2777;">___</span> ' + formatSyllables(curItem.syl, curItem.word, state.article.syllable) + '</div></div>' +
+        '<div id="fb" class="feedback">Welcher Artikel passt?</div>' +
+        '<div class="chip-row" style="justify-content:center;width:100%;">' +
+        '<button type="button" class="btn-3d btn-blue btn-lg" style="flex:1;min-width:96px;" data-action="art-pick" data-art="der">der</button>' +
+        '<button type="button" class="btn-3d btn-pink btn-lg" style="flex:1;min-width:96px;" data-action="art-pick" data-art="die">die</button>' +
+        '<button type="button" class="btn-3d btn-green btn-lg" style="flex:1;min-width:96px;" data-action="art-pick" data-art="das">das</button></div>';
+    }
+
+    /* ================= GAME 3: UHR-ZAUBER ================= */
+    var clockUserH = 12, clockUserM = 0;
+    var TIME_STORIES = [
+      ["Lina geht um halb 8 in die Schule. Eine halbe Stunde später beginnt der Unterricht:", "8 Uhr", ["7 Uhr","halb 9","9 Uhr"]],
+      ["Frühstück ist um 7 Uhr. Eine Stunde später ist es:", "8 Uhr", ["6 Uhr","9 Uhr","10 Uhr"]],
+      ["Es ist 10 Uhr Pause. Eine halbe Stunde später ist es:", "halb 11", ["halb 10","11 Uhr","9 Uhr"]],
+      ["Mittagessen ist um 12 Uhr. Eine Stunde später ist es:", "1 Uhr", ["11 Uhr","2 Uhr","3 Uhr"]],
+      ["Die Reitstunde startet um 3 Uhr. Eine Stunde später ist es:", "4 Uhr", ["2 Uhr","5 Uhr","6 Uhr"]],
+      ["Ballett ist um 4 Uhr. Eine halbe Stunde früher war es:", "halb 4", ["halb 5","3 Uhr","5 Uhr"]],
+      ["Abendessen ist um 6 Uhr. Zwei Stunden später ist es:", "8 Uhr", ["7 Uhr","9 Uhr","4 Uhr"]],
+      ["Gute-Nacht-Geschichte ist um 8 Uhr. Eine Stunde früher war es:", "7 Uhr", ["9 Uhr","6 Uhr","10 Uhr"]]
+    ];
+
+    function clockSvg(h, m) {
+      var hAng = ((h % 12) + m / 60) * 30, mAng = m * 6, nums = "";
+      var numCols = ["#ef4444","#f97316","#eab308","#22c55e","#06b6d4","#3b82f6","#8b5cf6","#ec4899","#ef4444","#0284c7","#9333ea","#e11d48"];
+      for (var i = 1; i <= 12; i++) {
+        var a = (i * 30 - 90) * Math.PI / 180;
+        nums += '<text x="' + (100 + Math.cos(a) * 65).toFixed(1) + '" y="' + (100 + Math.sin(a) * 65 + 6).toFixed(1) + '" text-anchor="middle" font-size="16" font-weight="800" fill="' + numCols[i - 1] + '">' + i + '</text>';
+        if (state.clock.minRing) {
+          var mv = i * 5;
+          nums += '<text x="' + (100 + Math.cos(a) * 80).toFixed(1) + '" y="' + (100 + Math.sin(a) * 80 + 3).toFixed(1) + '" text-anchor="middle" font-size="8" font-weight="800" fill="#0284c7">' + (mv === 60 ? "60" : mv) + '</text>';
+        }
+      }
+      return '<svg viewBox="0 0 200 200" style="width:100%;height:100%;filter:drop-shadow(0 8px 16px rgba(45,20,90,0.28));">' +
+        '<circle cx="100" cy="100" r="97" fill="none" stroke="#f43f5e" stroke-width="5"/>' +
+        '<circle cx="100" cy="100" r="92" fill="none" stroke="#facc15" stroke-width="4.5"/>' +
+        '<circle cx="100" cy="100" r="88" fill="#fffdf5" stroke="#38bdf8" stroke-width="4"/>' + nums +
+        '<line x1="100" y1="100" x2="100" y2="54" stroke="#ef4444" stroke-width="8.5" stroke-linecap="round" transform="rotate(' + hAng + ' 100 100)"/>' +
+        '<line x1="100" y1="100" x2="100" y2="28" stroke="#2563eb" stroke-width="6" stroke-linecap="round" transform="rotate(' + mAng + ' 100 100)"/>' +
+        '<circle cx="100" cy="100" r="7.5" fill="#f59e0b" stroke="#fff" stroke-width="2"/></svg>';
+    }
+
+    function formatTimeLabel(h, m) {
+      if (state.clock.format24) {
+        var hh = h < 10 ? "0" + h : "" + h;
+        var mm = m < 10 ? "0" + m : "" + m;
+        return hh + ":" + mm + " Uhr";
+      }
+      var h12 = ((h - 1 + 12) % 12) + 1, nh = (h12 % 12) + 1;
+      if (m === 0) return h12 + " Uhr";
+      if (m === 30) return "halb " + nh;
+      if (m === 15) return "Viertel nach " + h12;
+      if (m === 45) return "Viertel vor " + nh;
+      return h12 + ":" + (m < 10 ? "0" + m : m) + " Uhr";
+    }
+
+    function renderClockRound() {
+      var stage = document.getElementById("play-stage");
+      var mode = state.clock.mode === "mix" ? ["read","set","story"][Math.floor(Math.random() * 3)] : state.clock.mode;
+      var d = state.clock.diff;
+      var mins = d === 1 ? [0] : (d === 2 ? [0,30] : [0,15,30,45]);
+      var mStep = d === 1 ? 60 : (d === 2 ? 30 : 15);
+
+      if (mode === "story") {
+        var sp = nextFromDeck("clk_story", TIME_STORIES), st = sp.item;
+        setProgress("Aufgabe " + sp.idx + " / " + sp.total);
+        stage.innerHTML =
+          '<div class="ribbon-banner"><div class="read-text size-sent">' + st[0] + '</div></div>' +
+          '<div id="fb" class="feedback"></div>' +
+          '<div class="ans-grid">' + shuffle([st[1]].concat(st[2])).map(function(o, i){
+            return '<button type="button" class="ans-btn ans-c' + i + '" data-action="check-ans" data-ok="' + (o === st[1] ? "1" : "0") + '">' + o + '</button>';
+          }).join("") + '</div>';
+      } else if (mode === "read") {
+        var h = 1 + Math.floor(Math.random() * 12);
+        var m = mins[Math.floor(Math.random() * mins.length)];
+        var ans = formatTimeLabel(h, m), pool = [ans];
+        while (pool.length < 4) {
+          var cand = formatTimeLabel(1 + Math.floor(Math.random() * 12), mins[Math.floor(Math.random() * mins.length)]);
+          if (pool.indexOf(cand) === -1) pool.push(cand);
+        }
+        setProgress("Uhr ablesen");
+        stage.innerHTML =
+          '<div class="clock-wrap">' + clockSvg(h, m) + '</div>' +
+          '<div class="ribbon-banner" style="padding:12px 22px;"><div class="read-text size-phrase">Wie spät ist es?</div></div>' +
+          '<div id="fb" class="feedback"></div>' +
+          '<div class="ans-grid">' + shuffle(pool).map(function(o, i){
+            return '<button type="button" class="ans-btn ans-c' + i + '" data-action="check-ans" data-ok="' + (o === ans ? "1" : "0") + '">' + o + '</button>';
+          }).join("") + '</div>';
+      } else {
+        var th = 1 + Math.floor(Math.random() * 12);
+        var tm = mins[Math.floor(Math.random() * mins.length)];
+        curItem = { h: th, m: tm, label: formatTimeLabel(th, tm) };
+        clockUserH = 12; clockUserM = 0;
+        setProgress("Uhr einstellen");
+        var minBtns = mStep < 60
+          ? '<button type="button" class="btn-3d btn-blue" data-action="clk-step" data-delta="-' + mStep + '">−' + mStep + ' Min</button>' +
+            '<button type="button" class="btn-3d btn-blue" data-action="clk-step" data-delta="' + mStep + '">+' + mStep + ' Min</button>'
+          : '';
+        stage.innerHTML =
+          '<div class="ribbon-banner" style="padding:14px 20px;"><div class="read-text size-phrase">Stelle <span style="color:#db2777;">' + curItem.label + '</span> ein!</div></div>' +
+          '<div class="clock-wrap" id="user-clock-wrap">' + clockSvg(clockUserH, clockUserM) + '</div>' +
+          '<div class="chip-row" style="justify-content:center;">' +
+          '<button type="button" class="btn-3d btn-red" data-action="clk-step" data-delta="-60">−1 Std</button>' +
+          '<button type="button" class="btn-3d btn-red" data-action="clk-step" data-delta="60">+1 Std</button>' + minBtns +
+          '</div><div id="fb" class="feedback"></div>' +
+          '<button type="button" class="btn-3d btn-green btn-lg" data-action="clk-check">✔ Prüfen!</button>';
+      }
+    }
+
+    /* ================= GAME 4: WOCHEN- & JAHRES-REISE ================= */
+    var DAYS = ["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"];
+    var SEASONS = ["Frühling","Sommer","Herbst","Winter"];
+    var MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+    var MONTH_SEASONS = ["Winter","Winter","Frühling","Frühling","Frühling","Sommer","Sommer","Sommer","Herbst","Herbst","Herbst","Winter"];
+
+    function germanCalBadgeSvg() {
+      return '<div class="cal-badge-wrap"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">' +
+        '<rect x="6" y="12" width="52" height="46" rx="10" fill="#ffffff" stroke="#065f46" stroke-width="3.5"/>' +
+        '<path d="M6 21 Q6 12 15 12 H49 Q58 12 58 21 V29 H6 Z" fill="#f43f5e"/>' +
+        '<rect x="17" y="5" width="7" height="12" rx="3.5" fill="#fde047" stroke="#065f46" stroke-width="2.2"/>' +
+        '<rect x="40" y="5" width="7" height="12" rx="3.5" fill="#fde047" stroke="#065f46" stroke-width="2.2"/>' +
+        '<text x="32" y="25" text-anchor="middle" font-size="10" font-weight="900" fill="#ffffff" font-family="Trebuchet MS, sans-serif">MAI</text>' +
+        '<text x="32" y="49" text-anchor="middle" font-size="20" font-weight="900" fill="#065f46" font-family="Trebuchet MS, sans-serif">17</text></svg></div>';
+    }
+
+    function renderCalendarRound() {
+      var stage = document.getElementById("play-stage");
+      var topic = state.calendar.topic === "all" ? ["day","month","season"][Math.floor(Math.random() * 3)] : state.calendar.topic;
+      var tType = state.calendar.taskType === "mix" ? ["beforeafter","order","quiz"][Math.floor(Math.random() * 3)] : state.calendar.taskType;
+      var question = "", ans = "", opts = [], badge = germanCalBadgeSvg();
+
+      if (tType === "order") {
+        if (topic === "day") {
+          var di = Math.floor(Math.random() * 7);
+          question = "Der wievielte Tag der Woche ist <span style=\"color:#db2777;\">" + DAYS[di] + "</span>?";
+          ans = (di + 1) + ". Tag";
+          opts = [ans];
+          while (opts.length < 4) { var cd = (1 + Math.floor(Math.random() * 7)) + ". Tag"; if (opts.indexOf(cd) === -1) opts.push(cd); }
+        } else {
+          var mi = Math.floor(Math.random() * 12);
+          question = "Der wievielte Monat im Jahr ist der <span style=\"color:#db2777;\">" + MONTHS[mi] + "</span>?";
+          ans = (mi + 1) + ". Monat";
+          opts = [ans];
+          while (opts.length < 4) { var cm = (1 + Math.floor(Math.random() * 12)) + ". Monat"; if (opts.indexOf(cm) === -1) opts.push(cm); }
+        }
+        setProgress("Reihenfolge & Zählen");
+      } else if (tType === "quiz") {
+        var smi = Math.floor(Math.random() * 12);
+        question = "Zu welcher Jahreszeit gehört der <span style=\"color:#db2777;\">" + MONTHS[smi] + "</span>?";
+        ans = MONTH_SEASONS[smi];
+        opts = SEASONS.slice();
+        var sIco = ans === "Frühling" ? "🌸" : (ans === "Sommer" ? "☀️" : (ans === "Herbst" ? "🍂" : "⛄"));
+        badge = '<div class="big-emoji">' + sIco + '</div>';
+        setProgress("Quiz & Zuordnen");
+      } else {
+        var list = topic === "day" ? DAYS : (topic === "season" ? SEASONS : MONTHS);
+        var i = Math.floor(Math.random() * list.length);
+        var isAfter = Math.random() < 0.5;
+        ans = list[(i + (isAfter ? 1 : -1) + list.length) % list.length];
+        question = "Was kommt " + (isAfter ? "nach" : "vor") + " <span style=\"color:#db2777;\">" + list[i] + "</span>?";
+        opts = [ans];
+        while (opts.length < 4) { var c = list[Math.floor(Math.random() * list.length)]; if (opts.indexOf(c) === -1) opts.push(c); }
+        setProgress("Davor & Danach");
+      }
+
+      stage.innerHTML =
+        badge +
+        '<div class="ribbon-banner"><div class="read-text size-sent">' + question + '</div></div>' +
+        '<div id="fb" class="feedback"></div>' +
+        '<div class="ans-grid">' + shuffle(opts).map(function(o, idx){
+          return '<button type="button" class="ans-btn ans-c' + idx + '" data-action="check-ans" data-ok="' + (o === ans ? "1" : "0") + '">' + o + '</button>';
+        }).join("") + '</div>';
+    }
+
+    /* ================= GAME 5: RECHEN-SPAß (GESTAFFELT BIS 100) ================= */
+    var padVal = "";
+    function colorNum(n) {
+      if (!state.math.placeColors) return String(n);
+      if (n < 10) return '<span class="num-e">' + n + '</span>';
+      var s = String(n);
+      return '<span class="num-t">' + s.slice(0, -1) + '</span><span class="num-e">' + s.slice(-1) + '</span>';
+    }
+    function tenFrameHtml(a, b, isPlus) {
+      if (!state.math.dots || (a + (isPlus ? b : 0)) > 20) return "";
+      var total = isPlus ? a + b : a, html = '<div class="ten-frame">';
+      for (var i = 0; i < Math.max(10, Math.ceil(total / 10) * 10); i++) {
+        var cls = isPlus ? (i < a ? "blue" : (i < a + b ? "pink" : "")) : (i < a - b ? "blue" : (i < a ? "crossed" : ""));
+        html += '<span class="dot ' + cls + '"></span>';
+      }
+      return html + '</div>';
+    }
+
+    function renderMathRound() {
+      var stage = document.getElementById("play-stage"), lvl = state.math.level;
+      var op = state.math.op === "mix" ? (Math.random() < 0.5 ? "plus" : "minus") : state.math.op;
+      var maxMap = { 1: 10, 2: 20, 3: 20, 4: 30, 5: 50, 6: 100, 7: 100 };
+      var max = maxMap[lvl] || 10;
+      var a = 1, b = 1, ans = 2;
+
+      for (var t = 0; t < 80; t++) {
+        if (op === "plus") {
+          a = 1 + Math.floor(Math.random() * (max - 1));
+          b = 1 + Math.floor(Math.random() * (max - a));
+          ans = a + b;
+          if ((lvl === 2 || lvl === 6) && (a % 10) + (b % 10) >= 10) continue;
+          if ((lvl === 3 || lvl === 7) && (a % 10) + (b % 10) < 10) continue;
+          break;
+        } else {
+          a = 2 + Math.floor(Math.random() * (max - 1));
+          b = 1 + Math.floor(Math.random() * (a - 1));
+          ans = a - b;
+          if ((lvl === 2 || lvl === 6) && (a % 10) < (b % 10)) continue;
+          if ((lvl === 3 || lvl === 7) && (a % 10) >= (b % 10)) continue;
+          break;
+        }
+      }
+      curItem = { ans: ans };
+      padVal = "";
+      setProgress("Bis " + max);
+
+      var eq = colorNum(a) + (op === "plus" ? " + " : " − ") + colorNum(b) + " = ?";
+      var dots = tenFrameHtml(a, b, op === "plus");
+
+      if (state.math.answerMode === "choices") {
+        var opts = [ans];
+        while (opts.length < 4) {
+          var spread = max > 30 ? 12 : 5;
+          var cand = Math.max(0, Math.min(max, ans + (Math.floor(Math.random() * (spread * 2 + 1)) - spread)));
+          if (opts.indexOf(cand) === -1) opts.push(cand);
+        }
+        stage.innerHTML =
+          '<div class="ribbon-banner"><div class="read-text size-word">' + eq + '</div></div>' + dots +
+          '<div id="fb" class="feedback">Was kommt heraus?</div>' +
+          '<div class="ans-grid">' + shuffle(opts).map(function(o, i){
+            return '<button type="button" class="ans-btn ans-c' + i + '" data-action="check-ans" data-ok="' + (o === ans ? "1" : "0") + '">' + o + '</button>';
+          }).join("") + '</div>';
+      } else {
+        stage.innerHTML =
+          '<div class="ribbon-banner"><div class="read-text size-word">' + eq + '</div></div>' + dots +
+          '<div class="digital-box" id="pad-display" style="min-width:130px;">?</div>' +
+          '<div id="fb" class="feedback"></div><div class="keypad">' +
+          [1,2,3,4,5,6,7,8,9].map(function(d){ return '<button type="button" class="btn-3d btn-blue" data-action="math-pad" data-k="' + d + '">' + d + '</button>'; }).join("") +
+          '<button type="button" class="btn-3d btn-red" data-action="math-pad" data-k="del">⌫</button>' +
+          '<button type="button" class="btn-3d btn-blue" data-action="math-pad" data-k="0">0</button>' +
+          '<button type="button" class="btn-3d btn-green" data-action="math-pad" data-k="ok">✔</button></div>';
+      }
+    }
+
+    /* ================= GAME 6: BILDER-MEMORY (10, 20, 30 PAARE) ================= */
+    var MEM_THEMES = {
+      tiere:  ["🐶","🐱","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐮","🐷","🐸","🐵","🐔","🐧","🐦","🦆","🦉","🐴","🐝","🐞","🦋","🐢","🐬","🐳","🦒","🦓","🐘","🦔","🦜"],
+      natur:  ["🌸","🌺","🌻","🌹","🌷","🌼","🍀","🌿","🍁","🍄","🌲","🌳","🌴","🌵","☀️","🌙","⭐","🌈","☁️","❄️","🔥","💧","🍎","🍐","🍓","🍒","🍉","🍌","🍇","🍍"],
+      zauber: ["🦄","👑","💎","🪄","🧚","🧜‍♀️","🏰","🐉","🔮","🌟","✨","💫","🎀","🎈","🎁","🎉","🎭","🩰","🎨","🎵","🎸","🎹","🚀","🪐","🎇","💖","🧸","🫧","🏆","🌠"],
+      alltag: ["🧁","🍰","🍩","🍪","🍦","🍭","🍕","🍞","🧀","🥛","🧃","⚽","🚲","🚗","🚂","⛵","🏠","📖","✏️","🕒","🛏️","🪑","💡","👗","👒","👟","👜","🕶️","☂️","🎒"]
+    };
+    var memFlipped = [], memMatched = 0, memMoves = 0, memLock = false, memTotalPairs = 10;
+
+    function getMemorySymbols(pairs, theme) {
+      var pool = [];
+      if (theme !== "all" && MEM_THEMES[theme]) pool = shuffle(MEM_THEMES[theme]);
+      var allPools = shuffle([].concat(MEM_THEMES.tiere, MEM_THEMES.natur, MEM_THEMES.zauber, MEM_THEMES.alltag));
+      for (var i = 0; i < allPools.length && pool.length < pairs; i++) {
+        if (pool.indexOf(allPools[i]) === -1) pool.push(allPools[i]);
+      }
+      return pool.slice(0, pairs);
+    }
+
+    function renderMemoryRound() {
+      clearInterval(memPreviewTimer);
+      var stage = document.getElementById("play-stage");
+      var pairs = state.memory.pairs;
+      memTotalPairs = pairs; memFlipped = []; memMatched = 0; memMoves = 0; memLock = false;
+
+      var chosen = getMemorySymbols(pairs, state.memory.theme);
+      var deck = shuffle(chosen.concat(chosen));
+      var cols = pairs === 10 ? 4 : (pairs === 20 ? 5 : 6);
+      var gridCls = pairs === 30 ? "mem-grid mem-dense" : (pairs === 20 ? "mem-grid mem-p20" : "mem-grid");
+      var backCls = state.memory.cardBack === "rosa" ? "mem-back-rosa" : (state.memory.cardBack === "blau" ? "mem-back-blau" : "mem-back-lila");
+      var backSym = state.memory.cardBack === "rosa" ? "🌸" : (state.memory.cardBack === "blau" ? "⭐" : "✦");
+
+      setProgress(state.memory.showMoves ? "Züge: 0 | 0 / " + pairs : "0 / " + pairs);
+      stage.innerHTML =
+        '<div id="fb" class="feedback">Finde alle ' + pairs + ' Paare!</div>' +
+        '<div class="' + gridCls + '" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));">' +
+        deck.map(function(em){
+          return '<button type="button" class="mem-card" data-action="mem-flip" data-em="' + em + '"><div class="mem-face ' + backCls + '">' + backSym + '</div><div class="mem-face mem-front">' + em + '</div></button>';
+        }).join("") + '</div>' +
+        '<button type="button" class="btn-3d btn-blue btn-sm" style="margin-top:6px;" data-action="mem-restart">🔄 Nochmal spielen</button>';
+
+      if (state.memory.preview > 0) {
+        memLock = true;
+        var secs = state.memory.preview;
+        var cards = stage.querySelectorAll(".mem-card");
+        var fb = document.getElementById("fb");
+        cards.forEach(function(c){ c.classList.add("flipped"); });
+        if (fb) fb.textContent = "Merke dir die Bilder! (" + secs + " Sek.)";
+        memPreviewTimer = setInterval(function(){
+          secs--;
+          if (secs > 0) {
+            if (fb) fb.textContent = "Merke dir die Bilder! (" + secs + " Sek.)";
+          } else {
+            clearInterval(memPreviewTimer);
+            cards.forEach(function(c){ c.classList.remove("flipped"); });
+            if (fb) fb.textContent = "Finde alle " + pairs + " Paare!";
+            memLock = false;
+          }
+        }, 1000);
+      }
+    }
+
+    /* ================= CENTRALIZED EVENT DELEGATION ================= */
+    document.addEventListener("click", function(ev) {
+      var target = ev.target;
+      if (!target || !target.closest) return;
+      var actEl = target.closest("[data-action]");
+      if (!actEl) return;
+      var act = actEl.getAttribute("data-action");
+
+      if (act === "toggle-sound") { ev.stopPropagation(); toggleSound(); return; }
+      if (act === "pick-start-img") {
+        ev.stopPropagation();
+        var fi = document.getElementById("input-start-img");
+        if (fi) fi.click();
+        return;
+      }
+
+      switch (act) {
+        case "toggle-fs": toggleFullscreen(); break;
+        case "start-swirl": launchStartSwirl(); break;
+        case "go-start": playClick(); showScreen("screen-start"); break;
+        case "go-hub": playClick(); showScreen("screen-hub"); break;
+        case "open-game": openSettings(actEl.getAttribute("data-game")); break;
+        case "back-settings": openSettings(activeGame); break;
+        case "open-stickers": openStickerScreen(); break;
+        case "view-album":
+          playClick();
+          viewAlbumIdx = parseInt(actEl.getAttribute("data-idx"), 10);
+          renderStickerScreen();
+          break;
+        case "set-device": setDeviceMode(actEl.getAttribute("data-device")); break;
+        case "toggle-hub-acc":
+          playClick();
+          hubAccOpen = !hubAccOpen;
+          document.getElementById("hub-acc-body").classList.toggle("open", hubAccOpen);
+          document.getElementById("hub-acc-arrow").textContent = hubAccOpen ? "▲" : "▼";
+          break;
+        case "toggle-more":
+          playClick();
+          moreOpen = !moreOpen;
+          renderSettings();
+          break;
+        case "toggle-acc":
+          playClick();
+          var aid = actEl.getAttribute("data-acc");
+          openAccs[aid] = !openAccs[aid];
+          renderSettings();
+          break;
+        case "set-opt":
+          playClick();
+          var g = actEl.getAttribute("data-g"), k = actEl.getAttribute("data-k"), rv = actEl.getAttribute("data-v"), tp = actEl.getAttribute("data-t");
+          state[g][k] = tp === "number" ? Number(rv) : (tp === "boolean" ? (rv === "true") : rv);
+          saveState();
+          renderSettings();
+          break;
+        case "toggle-read-filter":
+          playClick();
+          var fKind = actEl.getAttribute("data-kind"), fVal = actEl.getAttribute("data-val");
+          var fArr = state.read[fKind], fIdx = fArr.indexOf(fVal);
+          if (fIdx === -1) fArr.push(fVal); else fArr.splice(fIdx, 1);
+          saveState();
+          renderSettings();
+          break;
+        case "read-filter-all":
+          playClick();
+          state.read.letters = SINGLE_LETTERS.slice();
+          state.read.digraphs = DIGRAPHS.slice();
+          saveState();
+          renderSettings();
+          break;
+        case "read-filter-none":
+          playClick();
+          state.read.letters = [];
+          state.read.digraphs = [];
+          saveState();
+          renderSettings();
+          break;
+        case "start-game": startGame(); break;
+        case "save-now": saveState("Spielstand gespeichert!"); break;
+        case "shuffle-decks": decks = {}; showToast("Karten-Stapel neu gemischt!"); break;
+
+        /* Game 1: Reading buttons */
+        case "read-toggle-img":
+          playClick();
+          var imgEl = document.getElementById("read-img");
+          if (imgEl) {
+            var show = imgEl.style.display === "none";
+            imgEl.style.display = show ? "block" : "none";
+            actEl.textContent = show ? "🖼️ Bild verstecken" : "🖼️ Bild zeigen";
+          }
+          break;
+        case "read-retry":
+          playSadOops();
+          showSadSmiley("Kein Problem! Wir üben das später nochmal!", { duration: 1000 });
+          var rk = "read_" + state.read.cat + "_" + state.read.letters.join("") + "_" + state.read.digraphs.join("");
+          if (decks[rk] && decks[rk].order) {
+            decks[rk].order.push(decks[rk].order[Math.max(0, decks[rk].pos - 1)]);
+          }
+          setTimeout(nextRound, 950);
+          break;
+        case "read-ok":
+          hideSadSmiley(); playCorrect(); awardStars(1); spawnConfetti(16);
+          setTimeout(nextRound, 320);
+          break;
+
+        /* Game 2: Articles */
+        case "art-pick":
+          var choice = actEl.getAttribute("data-art");
+          if (choice === curItem.art) {
+            hideSadSmiley(); playCorrect(); awardStars(1); spawnConfetti(14);
+            document.getElementById("art-blank").textContent = choice;
+            document.getElementById("art-img").style.display = "block";
+            document.getElementById("fb").textContent = "Richtig: " + choice + " " + curItem.word + "!";
+            setTimeout(nextRound, 950);
+          } else {
+            playSadOops();
+            actEl.style.animation = "shake 0.28s ease";
+            showSadSmiley("Fast! Probier es nochmal!");
+            document.getElementById("fb").textContent = "Fast! Probiere einen anderen Artikel.";
+            setTimeout(function(){ actEl.style.animation = ""; }, 350);
+          }
+          break;
+
+        /* Generic 4-choice answer check */
+        case "check-ans":
+          if (actEl.getAttribute("data-ok") === "1") {
+            hideSadSmiley(); actEl.classList.add("ok"); playCorrect(); awardStars(1); spawnConfetti(14);
+            var fb1 = document.getElementById("fb");
+            if (fb1) fb1.textContent = "Super richtig! +1 ★";
+            setTimeout(nextRound, 950);
+          } else {
+            actEl.classList.add("bad"); playSadOops(); showSadSmiley("Fast! Probier es nochmal!");
+            var fb2 = document.getElementById("fb");
+            if (fb2) fb2.textContent = "Versuch es noch einmal!";
+            setTimeout(function(){ actEl.classList.remove("bad"); }, 500);
+          }
+          break;
+
+        /* Game 3: Clock set controls */
+        case "clk-step":
+          playClick();
+          var delta = parseInt(actEl.getAttribute("data-delta"), 10);
+          var total = (((clockUserH % 12) * 60 + clockUserM + delta) % 720 + 720) % 720;
+          clockUserH = Math.floor(total / 60) || 12;
+          clockUserM = total % 60;
+          document.getElementById("user-clock-wrap").innerHTML = clockSvg(clockUserH, clockUserM);
+          break;
+        case "clk-check":
+          if ((clockUserH % 12) === (curItem.h % 12) && clockUserM === curItem.m) {
+            hideSadSmiley(); playCorrect(); awardStars(1); spawnConfetti(14);
+            document.getElementById("fb").textContent = "Genau richtig eingestellt!";
+            setTimeout(nextRound, 950);
+          } else {
+            playSadOops(); showSadSmiley("Fast! Probier es nochmal!");
+            document.getElementById("fb").textContent = "Noch nicht ganz – schau nochmal genau!";
+          }
+          break;
+
+        /* Game 5: Math keypad */
+        case "math-pad":
+          var pk = actEl.getAttribute("data-k");
+          playClick();
+          if (pk === "del") padVal = padVal.slice(0, -1);
+          else if (pk === "ok") {
+            if (padVal === "") return;
+            if (parseInt(padVal, 10) === curItem.ans) {
+              hideSadSmiley(); playCorrect(); awardStars(1); spawnConfetti(14);
+              document.getElementById("fb").textContent = "Richtig! +1 ★";
+              setTimeout(nextRound, 900);
+            } else {
+              playSadOops(); showSadSmiley("Fast! Probier es nochmal!");
+              document.getElementById("fb").textContent = "Versuch es noch einmal!";
+              padVal = "";
+            }
+          } else if (padVal.length < 3) padVal += pk;
+          var pd = document.getElementById("pad-display");
+          if (pd) pd.textContent = padVal || "?";
+          break;
+
+        /* Game 6: Memory */
+        case "mem-flip":
+          if (memLock || actEl.classList.contains("flipped") || actEl.classList.contains("matched")) return;
+          playFlip();
+          actEl.classList.add("flipped");
+          memFlipped.push(actEl);
+          if (memFlipped.length === 2) {
+            memLock = true; memMoves++;
+            var a = memFlipped[0], b = memFlipped[1];
+            if (a.getAttribute("data-em") === b.getAttribute("data-em")) {
+              a.classList.add("matched"); b.classList.add("matched");
+              memMatched++; memFlipped = []; memLock = false; playCorrect();
+              if (memMatched === memTotalPairs) {
+                var bonus = memTotalPairs === 10 ? 3 : (memTotalPairs === 20 ? 5 : 6);
+                awardStars(bonus); spawnConfetti(50); playWin();
+                document.getElementById("mem-win-text").textContent = "Alle " + memTotalPairs + " Paare in " + memMoves + " Zügen gefunden! +" + bonus + " ★";
+                document.getElementById("modal-mem-win").classList.add("open");
+              }
+            } else {
+              playSadOops();
+              showSadSmiley("Kein Paar!", { compact: true, duration: 900 });
+              setTimeout(function(){
+                a.classList.remove("flipped"); b.classList.remove("flipped");
+                memFlipped = []; memLock = false;
+              }, 720);
+            }
+            setProgress(state.memory.showMoves ? "Züge: " + memMoves + " | " + memMatched + " / " + memTotalPairs : memMatched + " / " + memTotalPairs);
+          }
+          break;
+        case "mem-restart": closeModal("modal-mem-win"); renderMemoryRound(); break;
+        case "mem-hub": closeModal("modal-mem-win"); showScreen("screen-hub"); break;
+
+        /* Sticker albums & modals */
+        case "new-album": createNewAlbum(); break;
+        case "full-new-album": closeModal("modal-album-full"); createNewAlbum(); break;
+        case "full-clear-album":
+          closeModal("modal-album-full");
+          document.getElementById("modal-confirm-clear").classList.add("open");
+          break;
+        case "confirm-clear-album":
+          playClick();
+          document.getElementById("modal-confirm-clear").classList.add("open");
+          break;
+        case "do-clear-album":
+          playClick();
+          if (state.albums[viewAlbumIdx]) state.albums[viewAlbumIdx].unlocked = [];
+          closeModal("modal-confirm-clear");
+          saveState("Heft wurde geleert!");
+          renderStickerScreen();
+          break;
+        case "confirm-reset-all":
+          playClick();
+          document.getElementById("modal-confirm-reset").classList.add("open");
+          break;
+        case "do-reset-all":
+          safeRemove(STORAGE_KEY);
+          state.stars = 0;
+          state.albums = [{ id: 0, unlocked: [] }];
+          state.activeAlbumIdx = 0;
+          viewAlbumIdx = 0;
+          closeModal("modal-confirm-reset");
+          saveState("Spielstand zurückgesetzt!");
+          break;
+        case "close-modal": playClick(); closeModal(actEl.getAttribute("data-modal")); break;
+        case "close-modal-bg": if (target === actEl) closeModal(actEl.getAttribute("data-modal")); break;
+        case "hide-sad": hideSadSmiley(); break;
+      }
+    });
+
+    function init() {
+      initStartImage();
+      renderRainbowTitle("hub-title", "Kunterbunt");
+      applyDeviceMode();
+      startIdleSwirl();
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  })();
+  </script>
+</body>
+</html>
